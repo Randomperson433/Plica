@@ -23,10 +23,12 @@ function drawSpec(ctx, spec, xOff, yOff, { hollow, color }) {
   const NY = i => yOff + ny[i]
   ctx.fillStyle = color; ctx.strokeStyle = color
   const conn = (x, ya, yb) => { const t = Math.min(ya, yb), b = Math.max(ya, yb) + H; ctx.fillRect(x, t, 1.4, b - t) }
+  // void boxes: thick horizontal pen strokes, hairline sides (as in the sources)
+  const TH = H * 0.25
   const box = (x, y) => {
     if (!hollow) { ctx.fillRect(x, y, W, H); return }
-    ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, W - 1.2, H - 1.2)
-    ctx.fillRect(x, y, 2, H); ctx.fillRect(x + W - 2, y, 2, H)
+    ctx.fillRect(x, y, W, TH); ctx.fillRect(x, y + H - TH, W, TH)
+    ctx.fillRect(x, y, 1.1, H); ctx.fillRect(x + W - 1.1, y, 1.1, H)
   }
   for (let i = 0; i < n; i++) {
     const x = NX(i), y = NY(i)
@@ -35,7 +37,14 @@ function drawSpec(ctx, spec, xOff, yOff, { hollow, color }) {
       ctx.beginPath()
       ctx.moveTo(x, y); ctx.lineTo(x, y + H); ctx.lineTo(x2, y2 + H); ctx.lineTo(x2, y2)
       ctx.closePath()
-      if (hollow) { ctx.lineWidth = 1.3; ctx.stroke() } else ctx.fill()
+      if (hollow) {
+        // thick slanted strokes top and bottom, hairline ends
+        ctx.beginPath()
+        ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 + TH); ctx.lineTo(x, y + TH); ctx.closePath()
+        ctx.moveTo(x, y + H - TH); ctx.lineTo(x2, y2 + H - TH); ctx.lineTo(x2, y2 + H); ctx.lineTo(x, y + H); ctx.closePath()
+        ctx.fill()
+        ctx.fillRect(x, y, 1.1, H); ctx.fillRect(x2 - 1.1, y2, 1.1, H)
+      } else ctx.fill()
       if (i > 0 && !oblFirst.has(i - 1) && !oblSecond.has(i - 1)) conn(x, NY(i - 1), y)
       if (i + 2 < n && !oblFirst.has(i + 1)) conn(x2 - 1, y2, NY(i + 2))
     } else if (!oblSecond.has(i)) {

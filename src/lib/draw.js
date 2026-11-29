@@ -53,25 +53,55 @@ export function noteStyle(t, era) {
   return { fill: !!t.col, color: INK }
 }
 
+// Void (white) noteheads imitate a broad-nib pen, as in the sources and in
+// Bravura's mensural glyphs: a brevis is two thick horizontal strokes joined by
+// hairline sides that overshoot slightly; a semibrevis lozenge has thick
+// upper-right and lower-left edges and hairline upper-left and lower-right edges.
+function inset(pts, th) {
+  // offset each edge i (pts[i] → pts[i+1]) inward by th[i], return inner polygon
+  const n = pts.length, lines = []
+  for (let i = 0; i < n; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n]
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy)
+    const nx = -dy / len, ny = dx / len // inward normal for clockwise points (canvas y-down)
+    lines.push([x1 + nx * th[i], y1 + ny * th[i], dx, dy])
+  }
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const [ax, ay, adx, ady] = lines[(i + n - 1) % n], [bx, by, bdx, bdy] = lines[i]
+    const den = adx * bdy - ady * bdx
+    const t = ((bx - ax) * bdy - (by - ay) * bdx) / den
+    out.push([ax + adx * t, ay + ady * t])
+  }
+  return out
+}
+
 function body(ctx, shape, cx, cy, w, h, fill, color) {
   ctx.fillStyle = color; ctx.strokeStyle = color
-  ctx.beginPath()
+  if (fill) {
+    ctx.beginPath()
+    if (shape === 'rect') ctx.rect(cx - w / 2, cy - h / 2, w, h)
+    else { ctx.moveTo(cx, cy - h / 2); ctx.lineTo(cx + w / 2, cy); ctx.lineTo(cx, cy + h / 2); ctx.lineTo(cx - w / 2, cy); ctx.closePath() }
+    ctx.fill()
+    return
+  }
   if (shape === 'rect') {
-    ctx.rect(cx - w / 2, cy - h / 2, w, h)
-  } else {
-    ctx.moveTo(cx, cy - h / 2); ctx.lineTo(cx + w / 2, cy); ctx.lineTo(cx, cy + h / 2); ctx.lineTo(cx - w / 2, cy); ctx.closePath()
+    const thick = h * 0.25, thin = 1.1, over = h * 0.16
+    const x0 = cx - w / 2, y0 = cy - h / 2
+    ctx.fillRect(x0, y0, w, thick)
+    ctx.fillRect(x0, y0 + h - thick, w, thick)
+    ctx.fillRect(x0, y0 - over, thin, h + 2 * over)
+    ctx.fillRect(x0 + w - thin, y0 - over, thin, h + 2 * over)
+    return
   }
-  if (fill) ctx.fill()
-  else {
-    ctx.lineWidth = 1.3; ctx.stroke()
-    if (shape === 'rect') { // heavier vertical sides, as in written void notation
-      ctx.lineWidth = 2.2
-      ctx.beginPath()
-      ctx.moveTo(cx - w / 2 + 0.6, cy - h / 2); ctx.lineTo(cx - w / 2 + 0.6, cy + h / 2)
-      ctx.moveTo(cx + w / 2 - 0.6, cy - h / 2); ctx.lineTo(cx + w / 2 - 0.6, cy + h / 2)
-      ctx.stroke()
-    }
-  }
+  // lozenge: points clockwise from the top
+  const pts = [[cx, cy - h / 2], [cx + w / 2, cy], [cx, cy + h / 2], [cx - w / 2, cy]]
+  const T = w * 0.2, t = 0.9
+  const inner = inset(pts, [T, t, T, t]) // top→right thick, right→bottom thin, bottom→left thick, left→top thin
+  ctx.beginPath()
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath()
+  inner.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath()
+  ctx.fill('evenodd')
 }
 
 function line(ctx, x1, y1, x2, y2, lw, color) {
