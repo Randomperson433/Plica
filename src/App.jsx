@@ -1,20 +1,31 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { EraProvider } from './lib/era'
 import Home from './Home'
-import Ligatura from './Ligatura'
-import Mensura from './Mensura'
-import Signa from './Signa'
-import Colores from './Colores'
+import Ligatures from './Ligatures'
+import Mensuration from './Mensuration'
+import Perfection from './Perfection'
+import Coloration from './Coloration'
+import Guide from './Guide'
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/ligatura" element={<Ligatura />} />
-        <Route path="/mensura" element={<Mensura />} />
-        <Route path="/signa" element={<Signa />} />
-        <Route path="/colores" element={<Colores />} />
-      </Routes>
-    </BrowserRouter>
+    <EraProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/ligatures" element={<Ligatures />} />
+          <Route path="/mensuration" element={<Mensuration />} />
+          <Route path="/perfection" element={<Perfection />} />
+          <Route path="/coloration" element={<Coloration />} />
+          <Route path="/guide/:topic" element={<Guide />} />
+          {/* old paths */}
+          <Route path="/ligatura" element={<Navigate to="/ligatures" replace />} />
+          <Route path="/mensura" element={<Navigate to="/perfection" replace />} />
+          <Route path="/signa" element={<Navigate to="/mensuration" replace />} />
+          <Route path="/colores" element={<Navigate to="/coloration" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </EraProvider>
   )
 }

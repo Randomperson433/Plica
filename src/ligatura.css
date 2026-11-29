@@ -1,422 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+/* Ligatures game — uses the shared theme in theme.css */
+.lig-root { --correct: var(--ok); --wrong: var(--no); }
+.lig-container { width: 100%; }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  background: #f5edd8;
-}
-
-.lig-root {
-  --ink: #1a1108;
-  --parchment: #f5edd8;
-  --parchment-dark: #e8dcc0;
-  --parchment-deep: #d6c89a;
-  --red: #8b1a1a;
-  --gold: #a07820;
-  --faded: #7a6a4a;
-  --correct: #2a5c2a;
-  --wrong: #7a1a1a;
-
-  background: var(--parchment);
-  color: var(--ink);
-  font-family: 'Crimson Pro', Georgia, serif;
-  font-size: 18px;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 20px 80px;
-  position: relative;
-  overflow-x: hidden;
-}
-
-.lig-container {
-  width: 100%;
-  max-width: 780px;
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Mode screen ── */
-.lig-mode-screen {
-  text-align: center;
-  padding: 70px 20px;
-}
-
-.lig-mode-screen h1 {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 50px;
-  font-weight: 400;
-  letter-spacing: .06em;
-  margin-bottom: 8px;
-}
-
-.lig-tagline {
-  font-family: 'IM Fell English', serif;
-  font-style: italic;
-  color: var(--faded);
-  font-size: 17px;
-  margin-bottom: 56px;
-}
-
-.lig-mode-cards {
-  display: flex;
-  gap: 24px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
+.lig-mode-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .lig-mode-card {
-  background: rgba(255,255,255,.4);
-  border: 1px solid var(--parchment-deep);
-  border-radius: 2px;
-  padding: 34px 28px;
-  width: 240px;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(100,80,20,.07);
-  transition: background .2s, box-shadow .2s, transform .15s;
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 18px 18px 20px; cursor: pointer; transition: border-color .15s, transform .15s;
 }
+.lig-mode-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lig-mode-card h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0; }
+.lig-mode-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+.lig-mode-count { order: -1; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 
-.lig-mode-card:hover {
-  background: rgba(255,255,255,.75);
-  box-shadow: 0 4px 20px rgba(100,80,20,.13);
-  transform: translateY(-2px);
-}
+.lig-header { margin-bottom: 12px; }
+.lig-quiz-title { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0; }
+.lig-subtitle { color: var(--muted); margin: 2px 0 0; }
 
-.lig-mode-card h2 {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: .06em;
-  margin-bottom: 10px;
-}
+.lig-scorebar { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.lig-score-val { color: var(--ink); font-weight: 600; }
+.lig-streak { color: var(--accent); font-weight: 500; }
+.lig-progress-row { display: flex; gap: 5px; margin-bottom: 14px; flex-wrap: wrap; }
+.lig-pip { width: 22px; height: 4px; border-radius: 2px; background: var(--rule); }
+.lig-pip-correct { background: var(--ok); }
+.lig-pip-wrong { background: var(--no); }
+.lig-pip-current { background: var(--accent); }
 
-.lig-mode-card p {
-  font-size: 14px;
-  color: var(--faded);
-  line-height: 1.65;
-  font-style: italic;
-}
+.lig-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; }
+.lig-difficulty { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lig-ligature-row { display: flex; justify-content: center; overflow-x: auto; margin: 12px 0 18px; }
+.lig-canvas { display: block; }
 
-.lig-mode-count {
-  display: block;
-  margin-top: 16px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 11px;
-  letter-spacing: .12em;
-  color: var(--gold);
-  border-top: 1px solid var(--parchment-deep);
-  padding-top: 10px;
-}
-
-.lig-mode-easy   { border-top: 3px solid var(--gold); }
-.lig-mode-medium { border-top: 3px solid var(--red); }
-.lig-mode-hard   { border-top: 3px solid #4a2080; }
-.lig-mode-random { border-top: 3px solid #5a7a3a; }
-
-/* ── Quiz header ── */
-.lig-header {
-  text-align: center;
-  margin-bottom: 28px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid var(--parchment-deep);
-  position: relative;
-}
-
-.lig-header::before {
-  content: '✦';
-  position: absolute;
-  bottom: -11px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 13px;
-  color: var(--gold);
-  background: var(--parchment);
-  padding: 0 8px;
-}
-
-.lig-quiz-title {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 34px;
-  font-weight: 400;
-  letter-spacing: .05em;
-  margin-bottom: 4px;
-}
-
-.lig-subtitle {
-  font-family: 'IM Fell English', serif;
-  font-style: italic;
-  color: var(--faded);
-  font-size: 14px;
-}
-
-/* ── Scorebar ── */
-.lig-scorebar {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.lig-score-label {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 12px;
-  letter-spacing: .1em;
-  color: var(--faded);
-}
-
-.lig-score-val {
-  font-family: 'IM Fell English', serif;
-  font-size: 21px;
-  color: var(--gold);
-}
-
-.lig-streak {
-  font-size: 13px;
-  color: var(--faded);
-  font-style: italic;
-}
-
-/* ── Progress pips ── */
-.lig-progress-row {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 22px;
-}
-
-.lig-pip {
-  height: 5px;
-  flex: 1;
-  background: var(--parchment-deep);
-  border-radius: 1px;
-  transition: background .3s;
-}
-
-.lig-pip-correct { background: var(--correct); }
-.lig-pip-wrong   { background: var(--wrong); }
-.lig-pip-current { background: var(--gold); }
-
-/* ── Card ── */
-.lig-card {
-  background: rgba(255,255,255,.35);
-  border: 1px solid var(--parchment-deep);
-  border-radius: 2px;
-  padding: 26px 30px 24px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 12px rgba(100,80,20,.08), inset 0 1px 0 rgba(255,255,255,.6);
-  position: relative;
-  animation: ligFadeIn .3s ease;
-}
-
-@keyframes ligFadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.lig-difficulty {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  font-size: 10px;
-  font-family: 'IM Fell English SC', serif;
-  letter-spacing: .12em;
-  color: var(--faded);
-  opacity: .7;
-}
-
-.lig-ligature-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 36px;
-  margin-bottom: 22px;
-  min-height: 120px;
-  padding: 4px 0;
-}
-
-.lig-canvas {
-  display: block;
-  image-rendering: pixelated;
-}
-
-/* ── Hint ── */
-.lig-hint-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.lig-hint-text {
-  font-style: italic;
-  color: var(--faded);
-  font-size: 14px;
-  flex: 1;
-  padding-right: 12px;
-  transition: opacity .4s;
-}
-
-.lig-btn-hint {
-  background: transparent;
-  color: var(--faded);
-  border: 1px solid var(--parchment-deep);
-  padding: 4px 11px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 11px;
-  letter-spacing: .08em;
-  cursor: pointer;
-  border-radius: 2px;
-  white-space: nowrap;
-}
-
-.lig-btn-hint:hover { background: var(--parchment-dark); color: var(--ink); }
+.lig-hint-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 14px; min-height: 30px; }
+.lig-hint-text { font-family: var(--serif); font-style: italic; color: var(--muted); transition: opacity .2s; }
+.lig-btn-hint { border: 1px solid var(--rule-strong); background: transparent; border-radius: 6px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--muted); }
 .lig-btn-hint:disabled { opacity: .4; cursor: default; }
 
-/* ── Answer area ── */
-.lig-answer-area {
-  display: flex;
-  gap: 10px;
-  align-items: stretch;
-}
-
+.lig-answer-area { display: flex; gap: 8px; }
 .lig-input {
-  flex: 1;
-  background: rgba(255,255,255,.6);
-  border: 1px solid var(--parchment-deep);
-  border-radius: 2px;
-  padding: 10px 13px;
-  font-family: 'Crimson Pro', serif;
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: .18em;
-  color: var(--ink);
-  outline: none;
-  text-transform: uppercase;
-  transition: border-color .2s, background .2s;
+  flex: 1; font-family: var(--sans); font-size: 18px; letter-spacing: .12em; text-transform: uppercase;
+  border: 1.5px solid var(--rule-strong); border-radius: 8px; padding: 10px 14px; outline: none; background: var(--surface);
 }
+.lig-input:focus { border-color: var(--accent); }
+.lig-input-correct { border-color: var(--ok) !important; background: var(--ok-bg) !important; }
+.lig-input-wrong { border-color: var(--no) !important; background: var(--no-bg) !important; }
+.lig-btn, .lig-btn-next, .lig-btn-again { background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 500; cursor: pointer; }
+.lig-btn:disabled { opacity: .35; cursor: default; }
+.lig-btn-next { margin-top: 14px; }
 
-.lig-input:focus { border-color: var(--gold); background: rgba(255,255,255,.85); }
-.lig-input-correct { border-color: var(--correct) !important; background: rgba(42,92,42,.08) !important; color: var(--correct) !important; }
-.lig-input-wrong   { border-color: var(--wrong)   !important; background: rgba(122,26,26,.08) !important; color: var(--wrong)   !important; }
+.lig-feedback { margin-top: 14px; font-weight: 600; }
+.lig-feedback-correct { color: var(--ok); }
+.lig-feedback-wrong { color: var(--no); }
+.lig-explanation { font-family: var(--serif); font-size: 17px; margin-top: 6px; color: #3a3631; }
+.lig-enter-hint { font-size: 12px; color: var(--faint); margin-top: 8px; }
 
-/* ── Buttons ── */
-.lig-btn {
-  background: var(--ink);
-  color: var(--parchment);
-  border: none;
-  border-radius: 2px;
-  padding: 10px 20px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 13px;
-  letter-spacing: .1em;
-  cursor: pointer;
-  transition: background .15s, transform .1s;
-  white-space: nowrap;
-}
-
-.lig-btn:hover:not(:disabled) { background: #2e2010; }
-.lig-btn:active { transform: translateY(1px); }
-.lig-btn:disabled { opacity: .4; cursor: default; }
-
-.lig-btn-next {
-  background: var(--gold);
-  color: #fff;
-  width: 100%;
-  margin-top: 11px;
-  padding: 12px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 14px;
-  letter-spacing: .1em;
-  border: none;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background .15s;
-}
-
-.lig-btn-next:hover { background: #8a6510; }
-
-/* ── Feedback & explanation ── */
-.lig-feedback {
-  min-height: 24px;
-  margin-top: 11px;
-  font-family: 'IM Fell English', serif;
-  font-style: italic;
-  font-size: 16px;
-  text-align: center;
-}
-
-.lig-feedback-correct { color: var(--correct); }
-.lig-feedback-wrong   { color: var(--wrong); }
-
-.lig-explanation {
-  background: rgba(160,120,32,.07);
-  border-left: 3px solid var(--gold);
-  padding: 11px 15px;
-  margin-top: 13px;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--faded);
-  border-radius: 0 2px 2px 0;
-}
-
-.lig-explanation strong { color: var(--ink); font-weight: 600; }
-
-.lig-enter-hint {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 10px;
-  letter-spacing: .1em;
-  color: var(--faded);
-  text-align: center;
-  margin-top: 6px;
-  opacity: .6;
-}
-
-/* ── Summary ── */
-.lig-summary {
-  text-align: center;
-  padding: 44px 32px;
-}
-
-.lig-summary-title {
-  font-family: 'IM Fell English SC', serif;
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-.lig-summary-score {
-  font-size: 60px;
-  font-family: 'IM Fell English', serif;
-  color: var(--gold);
-  line-height: 1;
-  margin-bottom: 8px;
-}
-
-.lig-summary-sub {
-  font-style: italic;
-  color: var(--faded);
-  margin-bottom: 32px;
-  font-size: 16px;
-}
-
-.lig-summary-btns {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.lig-btn-again {
-  background: var(--gold);
-  color: #fff;
-  padding: 12px 28px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 13px;
-  letter-spacing: .1em;
-  border: none;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.lig-btn-again:hover { background: #8a6510; }
+.lig-summary { text-align: center; padding: 48px 28px; }
+.lig-summary-title { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 20px; }
+.lig-summary-score { font-family: var(--serif); font-size: 64px; line-height: 1.1; }
+.lig-summary-sub { color: var(--muted); margin-bottom: 18px; }
+.lig-summary-btns { display: flex; gap: 8px; justify-content: center; }
+.lig-summary-btns .lig-btn { background: transparent; color: var(--ink); border: 1px solid var(--rule-strong); }

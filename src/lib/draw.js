@@ -1,0 +1,186 @@
+// ─── Mensural glyph drawing (Canvas 2D) ──────────────────────────────────────
+// Staff positions are in half-spaces from the top line: 0 = top line,
+// 1 = top space, … 8 = bottom line. SP is the distance between lines.
+
+export const SP = 14
+export const STAFF_TOP = 3 * SP
+export const COL_H = STAFF_TOP + 4 * SP + 2.4 * SP
+
+export const INK = '#1c1b19'
+export const RED = '#b3261e'
+export const STAFF = 'rgba(28,27,25,0.28)'
+
+export const yOf = pos => STAFF_TOP + pos * SP / 2
+
+// widths of a column for each glyph
+export function glyphWidth(t) {
+  if (t.type === 'sign') return 3.4 * SP
+  if (t.type === 'clef') return 2.2 * SP
+  if (t.type === 'letter') return 3.6 * SP
+  if (t.type === 'square') return 3 * SP
+  if (t.type === 'bar') return 1.2 * SP
+  if (t.type === 'gap') return 1.4 * SP
+  let w = t.rest ? 1.5 * SP : t.k === 'L' ? 2.6 * SP : t.k === 'B' ? 2.4 * SP : 1.9 * SP
+  if (t.dot) w += 0.8 * SP
+  return w
+}
+
+export function setupCanvas(canvas, w, h) {
+  const dpr = Math.max(2, window.devicePixelRatio || 1)
+  canvas.width = Math.round(w * dpr)
+  canvas.height = Math.round(h * dpr)
+  canvas.style.width = w + 'px'
+  canvas.style.height = h + 'px'
+  const ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+  return ctx
+}
+
+export function drawStaff(ctx, x0, x1, lines = 5) {
+  ctx.strokeStyle = STAFF
+  ctx.lineWidth = 0.8
+  for (let k = 0; k < lines; k++) {
+    const y = STAFF_TOP + k * SP
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke()
+  }
+}
+
+// era: 'black' | 'white'. In black notation notes are full; colored = red.
+// In white notation notes are void; colored = full black.
+export function noteStyle(t, era) {
+  if (era === 'black') return { fill: true, color: t.col ? RED : INK }
+  return { fill: !!t.col, color: INK }
+}
+
+function body(ctx, shape, cx, cy, w, h, fill, color) {
+  ctx.fillStyle = color; ctx.strokeStyle = color
+  ctx.beginPath()
+  if (shape === 'rect') {
+    ctx.rect(cx - w / 2, cy - h / 2, w, h)
+  } else {
+    ctx.moveTo(cx, cy - h / 2); ctx.lineTo(cx + w / 2, cy); ctx.lineTo(cx, cy + h / 2); ctx.lineTo(cx - w / 2, cy); ctx.closePath()
+  }
+  if (fill) ctx.fill()
+  else {
+    ctx.lineWidth = 1.3; ctx.stroke()
+    if (shape === 'rect') { // heavier vertical sides, as in written void notation
+      ctx.lineWidth = 2.2
+      ctx.beginPath()
+      ctx.moveTo(cx - w / 2 + 0.6, cy - h / 2); ctx.lineTo(cx - w / 2 + 0.6, cy + h / 2)
+      ctx.moveTo(cx + w / 2 - 0.6, cy - h / 2); ctx.lineTo(cx + w / 2 - 0.6, cy + h / 2)
+      ctx.stroke()
+    }
+  }
+}
+
+function line(ctx, x1, y1, x2, y2, lw, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+}
+
+// Draw a note or rest token centred in a column [x, x+w]
+export function drawToken(ctx, t, x, w, era) {
+  const cx = x + (t.dot ? (w - 0.8 * SP) / 2 : w / 2)
+  const { fill, color } = noteStyle(t, era)
+  if (t.rest) {
+    ctx.fillStyle = color
+    const rw = 2.6
+    let y1, y2
+    if (t.k === 'L') { y1 = yOf(t.perfect ? 0 : 2); y2 = yOf(6) }
+    else if (t.k === 'B') { y1 = yOf(2); y2 = yOf(4) }
+    else if (t.k === 'S') { y1 = yOf(4); y2 = yOf(5) }
+    else { y1 = yOf(3); y2 = yOf(4) }
+    ctx.fillRect(cx - rw / 2, y1, rw, y2 - y1)
+    if (t.k === 'M') { // minim rest: small flag
+      ctx.fillRect(cx - rw / 2, y1, 3.5, 1.6)
+    }
+  } else {
+    const cy = yOf(t.y ?? 4)
+    const h = SP * 0.98
+    if (t.k === 'L' || t.k === 'B') {
+      const bw = SP * 1.35
+      body(ctx, 'rect', cx, cy, bw, h, fill, color)
+      if (t.k === 'L') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
+    } else {
+      const dw = SP * 0.95
+      body(ctx, 'diamond', cx, cy, dw, h * 1.05, fill, color)
+      if (t.k === 'M') {
+        line(ctx, cx, cy - h / 2, cx, cy - h / 2 - SP * 2.3, 1.4, color)
+      }
+      if (t.caudata) line(ctx, cx, cy + h / 2, cx, cy + h / 2 + SP * 2.3, 1.4, color)
+    }
+  }
+  if (t.dot) {
+    const dy = t.rest ? yOf(3) : yOf(((t.y ?? 4) % 2 === 0) ? (t.y ?? 4) - 1 : (t.y ?? 4))
+    ctx.fillStyle = INK
+    ctx.beginPath(); ctx.arc(x + w - 0.55 * SP, dy, 1.7, 0, Math.PI * 2); ctx.fill()
+  }
+}
+
+// Mensuration signs: 'O', 'C', 'O.', 'C.', 'O|', 'C|', 'O.|', 'C.|',
+// optionally followed by numerals, e.g. 'C3', 'O2', '3/2', '3'
+export function drawSign(ctx, sign, x, w) {
+  const cx = x + w / 2, cy = yOf(4)
+  const r = SP * 1.05
+  ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.6
+  const m = /^([OC]?)(\.?)(\|?)(.*)$/.exec(sign)
+  const [, shape, dot, cut, num] = m
+  let sx = shape && num ? cx - SP * 0.6 : cx
+  if (shape === 'O') { ctx.beginPath(); ctx.arc(sx, cy, r, 0, Math.PI * 2); ctx.stroke() }
+  if (shape === 'C') { ctx.beginPath(); ctx.arc(sx, cy, r, 0.75, Math.PI * 2 - 0.75); ctx.stroke() }
+  if (dot) { ctx.beginPath(); ctx.arc(sx, cy, 1.7, 0, Math.PI * 2); ctx.fill() }
+  if (cut) line(ctx, sx, cy - r - SP * 0.55, sx, cy + r + SP * 0.55, 1.6, INK)
+  if (num) {
+    ctx.font = `600 ${SP * 1.5}px "EB Garamond", Georgia, serif`
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    if (num.includes('/')) {
+      const [a, b] = num.split('/')
+      const nx = shape ? sx + r + SP * 0.9 : cx
+      ctx.fillText(a, nx, yOf(2.8)); ctx.fillText(b, nx, yOf(5.3))
+    } else {
+      ctx.fillText(num, shape ? sx + r + SP * 0.9 : cx, cy + 1)
+    }
+  }
+}
+
+export function drawClef(ctx, x, w, pos = 2) {
+  // mensural C clef: two small squares joined by a vertical stroke
+  const cx = x + w / 2, cy = yOf(pos)
+  ctx.fillStyle = INK
+  ctx.fillRect(cx - 4, cy - SP * 0.95, 6, SP * 0.75)
+  ctx.fillRect(cx - 4, cy + SP * 0.2, 6, SP * 0.75)
+  ctx.fillRect(cx - 4, cy - SP * 0.95, 1.6, SP * 1.9)
+}
+
+export function drawLetter(ctx, text, x, w) {
+  ctx.fillStyle = INK
+  ctx.font = `italic 500 ${SP * 1.7}px "EB Garamond", Georgia, serif`
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText(text, x + w / 2, yOf(2.2))
+}
+
+// Vitry's modus sign: a square (rectangle) with 2 or 3 strokes
+export function drawSquare(ctx, strokes, x, w) {
+  const cx = x + w / 2
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.4
+  const bw = SP * 2.2, top = yOf(1), bot = yOf(7)
+  ctx.strokeRect(cx - bw / 2, top, bw, bot - top)
+  for (let i = 0; i < strokes; i++) {
+    const sx = cx - bw / 2 + (bw / (strokes + 1)) * (i + 1)
+    line(ctx, sx, top + 3, sx, bot - 3, 1.4, INK)
+  }
+}
+
+export function drawColumn(canvas, t, era, opts = {}) {
+  const w = glyphWidth(t)
+  const ctx = setupCanvas(canvas, w, COL_H)
+  if (opts.staff) drawStaff(ctx, 0, w)
+  if (t.type === 'sign') drawSign(ctx, t.sign, 0, w)
+  else if (t.type === 'clef') drawClef(ctx, 0, w)
+  else if (t.type === 'letter') drawLetter(ctx, t.text, 0, w)
+  else if (t.type === 'square') drawSquare(ctx, t.strokes, 0, w)
+  else if (t.type === 'bar') line(ctx, w / 2, STAFF_TOP, w / 2, STAFF_TOP + 4 * SP, 1, 'rgba(28,27,25,0.55)')
+  else if (t.type === 'gap') { /* staff only */ }
+  else drawToken(ctx, t, 0, w, era)
+}

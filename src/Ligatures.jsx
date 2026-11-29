@@ -1,79 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import './ligatura.css'
-import './stub.css'
-
-// ─── Canvas renderer ──────────────────────────────────────────────────────────
-const W = 16, H = 12, SP = H / 2, STEP = SP, TAIL = 44, SCALE = 2
-
-function layoutSpec(spec) {
-  const notes = spec.notes, n = notes.length
-  const oblFirst = new Set((spec.obliquePairs || []).map(p => p[0]))
-  const rawY = [0]
-  for (let i = 1; i < n; i++) rawY.push(rawY[i - 1] + notes[i].dy * STEP)
-  const minY = Math.min(...rawY)
-  const ny = rawY.map(y => y - minY)
-  const rawX = [0]
-  for (let i = 1; i < n; i++)
-    rawX.push(oblFirst.has(i - 1) ? rawX[i - 1] + W + 12 : rawX[i - 1] + W)
-  return { rawX, ny, noteW: rawX[n - 1] + W, minY, maxY: Math.max(...rawY) }
-}
-
-function drawSpec(ctx, spec, xOff, yOff) {
-  const notes = spec.notes, n = notes.length
-  const oblFirst  = new Set((spec.obliquePairs || []).map(p => p[0]))
-  const oblSecond = new Set((spec.obliquePairs || []).map(p => p[1]))
-  const { rawX, ny } = layoutSpec(spec)
-  const NX = i => xOff + rawX[i]
-  const NY = i => yOff + ny[i]
-  const conn = (x, ya, yb) => { const t = Math.min(ya,yb), b = Math.max(ya,yb)+H; ctx.fillRect(x,t,1,b-t) }
-  ctx.fillStyle = '#1a1108'
-  for (let i = 0; i < n; i++) {
-    const x = NX(i), y = NY(i)
-    if (oblFirst.has(i)) {
-      const x2 = NX(i+1)+W, y2 = NY(i+1)
-      ctx.beginPath()
-      ctx.moveTo(x,y); ctx.lineTo(x,y+H); ctx.lineTo(x2,y2+H); ctx.lineTo(x2,y2)
-      ctx.closePath(); ctx.fill()
-      if (i > 0 && !oblFirst.has(i-1) && !oblSecond.has(i-1)) conn(x, NY(i-1), y)
-      if (i+2 < n && !oblFirst.has(i+1)) conn(x2, y2, NY(i+2))
-    } else if (!oblSecond.has(i)) {
-      ctx.fillRect(x, y, W, H)
-      if (i > 0 && !oblFirst.has(i-1) && !oblSecond.has(i-1)) conn(x, NY(i-1), y)
-    }
-  }
-  if (spec.upStemFirst)       ctx.fillRect(NX(0),       NY(0)-38, 1, 38)
-  if (spec.downStemFirstLeft) ctx.fillRect(NX(0),       NY(0),    1, TAIL)
-  if (spec.downStemLastRight) ctx.fillRect(NX(n-1)+W-1, NY(n-1),  1, TAIL)
-}
-
-function renderToCanvas(canvas, specs) {
-  if (!Array.isArray(specs)) specs = [specs]
-  const layouts = specs.map(layoutSpec)
-  const allMinY = Math.min(...layouts.map(l => l.minY))
-  const allMaxY = Math.max(...layouts.map(l => l.maxY))
-  const noteRange = allMaxY - allMinY
-  const PT = 7*SP, PB = TAIL+14, PL = 14, GAP = 20
-  const totalNoteW = layouts.reduce((s,l) => s+l.noteW, 0) + GAP*(specs.length-1)
-  const cw = totalNoteW + PL + 14
-  const ch = noteRange + H + PT + PB
-  canvas.width  = cw * SCALE; canvas.height = ch * SCALE
-  canvas.style.width = cw+'px'; canvas.style.height = ch+'px'
-  const ctx = canvas.getContext('2d')
-  ctx.scale(SCALE, SCALE)
-  const staffMid = PT + Math.round(noteRange/(2*SP))*SP + SP
-  const staffTop = Math.round((staffMid - 2*H) / SP) * SP
-  ctx.strokeStyle = 'rgba(100,80,20,0.30)'; ctx.lineWidth = 0.7
-  for (let k = 0; k <= 4; k++) {
-    const sy = staffTop + k*H + 0.35
-    ctx.beginPath(); ctx.moveTo(PL-18, sy); ctx.lineTo(PL+totalNoteW+18, sy); ctx.stroke()
-  }
-  let curX = PL
-  specs.forEach((spec, si) => {
-    drawSpec(ctx, spec, curX, PT + (layouts[si].minY - allMinY))
-    curX += layouts[si].noteW + GAP
-  })
-}
+import { renderLigatures } from './lib/ligature'
+import { useEra } from './lib/era'
+import { Shell } from './components/ui'
 
 // ─── Answer computation ───────────────────────────────────────────────────────
 function computeAnswer(spec) {
@@ -318,13 +247,13 @@ const MODE_META = {
 // ─── LigatureCanvas ───────────────────────────────────────────────────────────
 function LigatureCanvas({ specs }) {
   const ref = useRef(null)
-  useEffect(() => { if (ref.current) renderToCanvas(ref.current, specs) }, [specs])
+  const { era } = useEra()
+  useEffect(() => { if (ref.current) renderLigatures(ref.current, specs, { hollow: era === 'white', scale: 1.4 }) }, [specs, era])
   return <canvas ref={ref} className="lig-canvas" />
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
-export default function Ligatura() {
-  const navigate = useNavigate()
+export default function Ligatures() {
 
   const [screen, setScreen]       = useState('mode')
   const [mode, setMode]           = useState('easy')
@@ -416,16 +345,15 @@ export default function Ligatura() {
   const pct = total > 0 ? Math.round(correct/total*100) : 0
 
   return (
-    <>
+    <Shell title="Ligatures" accent="#8a6d1f" guide="/guide/ligatures" onTitle={() => setScreen('mode')}>
       <div className="lig-root">
         <div className="lig-container">
 
           {/* Mode screen */}
           {screen === 'mode' && (
             <div className="lig-mode-screen">
-              <button className="stub-back" onClick={() => navigate('/')}>← Plica</button>
-              <h1>Ligatura</h1>
-              <p className="lig-tagline">A quiz in mensural notation</p>
+              <h1 className="game-title">Ligatures</h1>
+              <p className="game-lede">Read the value of every note in a ligature: type L, B or S for each one, in order.</p>
               <div className="lig-mode-cards">
                 {[
                   {id:'easy',   cls:'lig-mode-easy',   label:'Easy',   desc:'Binary ligatures and simple three- and four-note forms.',                    count:'13 Questions · Foundations'},
@@ -517,6 +445,6 @@ export default function Ligatura() {
 
         </div>
       </div>
-    </>
+    </Shell>
   )
 }

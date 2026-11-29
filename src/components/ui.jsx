@@ -1,0 +1,332 @@
+import { useEffect, useRef, useState, useCallback, Fragment } from 'react'
+import { Link } from 'react-router-dom'
+import { drawColumn, SP, STAFF_TOP, STAFF } from '../lib/draw'
+import { useEra, EraToggle } from '../lib/era'
+import { ModernValue, modernName } from '../lib/modern'
+
+// ─── One column of notation ──────────────────────────────────────────────────
+export function Glyph({ t, era, staff }) {
+  const ref = useRef(null)
+  const key = JSON.stringify(t) + era
+  useEffect(() => { if (ref.current) drawColumn(ref.current, t, era, { staff }) }, [key, t, era, staff])
+  return <canvas ref={ref} className="glyph" aria-hidden="true" />
+}
+
+// ─── A staff of tokens, optionally with answer slots underneath ──────────────
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels }) {
+  const { era: ctxEra } = useEra()
+  const era = eraProp || ctxEra
+  const cols = []
+  prefix.forEach((t, i) => cols.push({ t, key: 'p' + i, idx: -1 }))
+  cols.push({ t: { type: 'gap' }, key: 'g0', idx: -1 })
+  tokens.forEach((t, i) => {
+    cols.push({ t, key: 't' + i, idx: i })
+    if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1 })
+  })
+  cols.push({ t: { type: 'gap' }, key: 'g1', idx: -1 })
+  return (
+    <div className="passage-wrap">
+      <div className="passage">
+        <div className="staff" style={{ top: STAFF_TOP - 0.5, height: 4 * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
+        {cols.map(({ t, key, idx }) => (
+          <div className="pcol" key={key}>
+            <Glyph t={t} era={era} />
+            {slots && (
+              idx >= 0 ? (
+                <Slot
+                  value={slots[idx]}
+                  rest={t.rest}
+                  state={slotState?.[idx]}
+                  locked={t.rest}
+                  onDrop={v => onDropValue?.(idx, v)}
+                  onClick={() => onSlotClick?.(idx)}
+                />
+              ) : <div className="slot slot-spacer" />
+            )}
+            {labels && idx >= 0 && <div className="plabel">{labels[idx]}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Slot({ value, rest, state, locked, onDrop, onClick }) {
+  const [over, setOver] = useState(false)
+  const cls = ['slot']
+  if (value != null) cls.push('filled')
+  if (locked) cls.push('locked')
+  if (state) cls.push('slot-' + state)
+  if (over) cls.push('over')
+  return (
+    <button
+      className={cls.join(' ')}
+      onClick={locked ? undefined : onClick}
+      onDragOver={e => { if (!locked) { e.preventDefault(); setOver(true) } }}
+      onDragLeave={() => setOver(false)}
+      onDrop={e => {
+        e.preventDefault(); setOver(false)
+        if (locked) return
+        const v = Number(e.dataTransfer.getData('text/plain'))
+        if (!Number.isNaN(v)) onDrop(v)
+      }}
+      aria-label={value != null ? modernName(value) : 'empty slot'}
+    >
+      {value != null ? <ModernValue ticks={value} rest={rest} /> : <span className="slot-empty">+</span>}
+    </button>
+  )
+}
+
+export function Palette({ values, selected, onSelect, disabled }) {
+  return (
+    <div className="palette">
+      {values.map(v => (
+        <button
+          key={v}
+          className={`chip${selected === v ? ' on' : ''}`}
+          draggable={!disabled}
+          disabled={disabled}
+          onDragStart={e => { e.dataTransfer.setData('text/plain', String(v)); e.dataTransfer.effectAllowed = 'copy' }}
+          onClick={() => onSelect(selected === v ? null : v)}
+          title={modernName(v)}
+        >
+          <ModernValue ticks={v} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ─── Page shell for each game ────────────────────────────────────────────────
+export function Shell({ title, accent, guide, children, onTitle }) {
+  return (
+    <div className="page" style={{ '--accent': accent }}>
+      <header className="topbar">
+        <Link to="/" className="crumb">Plica</Link>
+        <span className="crumb-sep">/</span>
+        <button className="crumb crumb-title" onClick={onTitle}>{title}</button>
+        <div className="topbar-right">
+          {guide && <Link to={guide} className="guide-link">Guide</Link>}
+          <EraToggle compact />
+        </div>
+      </header>
+      <main className="page-main">{children}</main>
+    </div>
+  )
+}
+
+export function ModeCards({ modes, onPick }) {
+  return (
+    <div className="modes">
+      {modes.map(m => (
+        <button key={m.id} className="mode" onClick={() => onPick(m.id)}>
+          <span className="mode-level">{m.level}</span>
+          <span className="mode-name">{m.label}</span>
+          <span className="mode-desc">{m.desc}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ─── Question runner: multiple choice and transcription ──────────────────────
+// A question is either
+//   { kind: 'mc', tag, prompt, figure, options: [{ label, correct }], explanation }
+//   { kind: 'transcribe', tag, prompt, tokens, prefix, answer: [ticks], palette, why, bars, explanation }
+export function Runner({ total = 10, make, onExit, endNote }) {
+  const [qs, setQs] = useState(() => [make(0)])
+  const [i, setI] = useState(0)
+  const [results, setResults] = useState([])
+  const [done, setDone] = useState(false)
+  const q = qs[i]
+
+  const record = useCallback(ok => setResults(r => { const n = [...r]; n[i] = ok; return n }), [i])
+  const next = useCallback(() => {
+    if (i + 1 >= total) { setDone(true); return }
+    setQs(a => (a[i + 1] ? a : [...a, make(i + 1)]))
+    setI(i + 1)
+  }, [i, total, make])
+  const restart = () => { setQs([make(0)]); setI(0); setResults([]); setDone(false) }
+
+  const score = results.filter(Boolean).length
+  if (done) {
+    return (
+      <div className="card summary">
+        <div className="summary-score">{score} / {total}</div>
+        <p className="summary-sub">{endNote ? endNote(score / total) : ''}</p>
+        <div className="row">
+          <button className="btn" onClick={restart}>Again</button>
+          <button className="btn btn-ghost" onClick={onExit}>Other modes</button>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="pips">
+        {Array.from({ length: total }, (_, k) => (
+          <span key={k} className={`pip${results[k] === true ? ' ok' : results[k] === false ? ' no' : k === i ? ' cur' : ''}`} />
+        ))}
+        <span className="pips-score">{score} correct</span>
+      </div>
+      {q.kind === 'mc'
+        ? <MCQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />
+        : <TranscribeQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />}
+    </>
+  )
+}
+
+function useEnterToContinue(active, onNext) {
+  useEffect(() => {
+    if (!active) return
+    let armed = false
+    const up = e => { if (e.key === 'Enter') armed = true }
+    const down = e => { if (e.key === 'Enter' && armed) onNext() }
+    window.addEventListener('keyup', up); window.addEventListener('keydown', down)
+    return () => { window.removeEventListener('keyup', up); window.removeEventListener('keydown', down) }
+  }, [active, onNext])
+}
+
+function MCQuestion({ q, onAnswer, onNext, last }) {
+  const [chosen, setChosen] = useState(null)
+  const answered = chosen != null
+  useEnterToContinue(answered, onNext)
+  const choose = k => {
+    if (answered) return
+    setChosen(k)
+    onAnswer(!!q.options[k].correct)
+  }
+  useEffect(() => {
+    if (answered) return
+    const key = e => {
+      const n = Number(e.key)
+      if (n >= 1 && n <= q.options.length) choose(n - 1)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  return (
+    <div className="card">
+      {q.tag && <div className="qtag">{q.tag}</div>}
+      <div className="prompt">{q.prompt}</div>
+      {q.figure && <div className="figure">{q.figure}</div>}
+      <div className={`options${q.options.length > 4 ? ' options-many' : ''}`}>
+        {q.options.map((o, k) => {
+          let cls = 'opt'
+          if (answered) {
+            if (o.correct) cls += ' opt-right'
+            else if (k === chosen) cls += ' opt-wrong'
+            else cls += ' opt-dim'
+          }
+          return (
+            <button key={k} className={cls} onClick={() => choose(k)} disabled={answered}>
+              <span className="opt-key">{k + 1}</span>
+              <span className="opt-label">{o.label}</span>
+            </button>
+          )
+        })}
+      </div>
+      {answered && (
+        <div className="after">
+          <div className={`verdict ${q.options[chosen].correct ? 'v-ok' : 'v-no'}`}>
+            {q.options[chosen].correct ? 'Correct.' : 'Not quite.'}
+          </div>
+          {q.explanation && <div className="explain">{q.explanation}</div>}
+          <button className="btn" onClick={onNext}>{last ? 'Finish' : 'Next'}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TranscribeQuestion({ q, onAnswer, onNext, last }) {
+  const n = q.tokens.length
+  const [vals, setVals] = useState(() => q.tokens.map((t, k) => (t.rest ? q.answer[k] : null)))
+  const [sel, setSel] = useState(null)
+  const [checked, setChecked] = useState(false)
+  useEnterToContinue(checked, onNext)
+
+  const firstEmpty = vals.findIndex((v, k) => v == null && !q.tokens[k].rest)
+  const place = (k, v) => { if (checked) return; setVals(a => { const b = [...a]; b[k] = v; return b }) }
+  const onSlotClick = k => {
+    if (checked) return
+    if (sel != null) place(k, sel)
+    else if (vals[k] != null) place(k, null)
+  }
+  const onChip = v => { if (!checked) setSel(v) }
+  const complete = vals.every(v => v != null)
+  const right = vals.map((v, k) => v === q.answer[k])
+  const check = () => {
+    setChecked(true)
+    onAnswer(right.every(Boolean))
+  }
+  useEffect(() => {
+    if (checked) return
+    const key = e => {
+      if (e.key === 'Backspace') {
+        const last = [...vals.keys()].reverse().find(k => vals[k] != null && !q.tokens[k].rest)
+        if (last != null) place(last, null)
+      } else if (e.key === 'Enter' && complete) check()
+      else {
+        const d = Number(e.key)
+        if (d >= 1 && d <= q.palette.length && firstEmpty >= 0) place(firstEmpty, q.palette[d - 1])
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+
+  return (
+    <div className="card">
+      {q.tag && <div className="qtag">{q.tag}</div>}
+      <div className="prompt">{q.prompt}</div>
+      <div className="figure">
+        <Passage
+          tokens={q.tokens}
+          prefix={q.prefix}
+          slots={vals}
+          slotState={checked ? right.map(r => (r ? 'right' : 'wrong')) : null}
+          onDropValue={place}
+          onSlotClick={onSlotClick}
+          bars={checked ? q.bars : null}
+        />
+      </div>
+      {!checked && (
+        <>
+          <Palette values={q.palette} selected={sel} onSelect={onChip} />
+          <div className="hint-line">
+            Drag a value onto each note, or pick a value and then click the slots. Keys 1–{q.palette.length} fill the next slot; Backspace undoes.
+          </div>
+          <div className="row">
+            <button className="btn" disabled={!complete} onClick={check}>Check</button>
+            <button className="btn btn-ghost" onClick={() => setVals(q.tokens.map((t, k) => (t.rest ? q.answer[k] : null)))}>Clear</button>
+          </div>
+        </>
+      )}
+      {checked && (
+        <div className="after">
+          <div className={`verdict ${right.every(Boolean) ? 'v-ok' : 'v-no'}`}>
+            {right.every(Boolean) ? 'Correct.' : `${right.filter((r, k) => !r && !q.tokens[k].rest).length} of ${n - q.tokens.filter(t => t.rest).length} notes need another look.`}
+          </div>
+          <ol className="why">
+            {q.tokens.map((t, k) => (right[k] && /^(regular value|rest: fixed value)$/.test(q.why[k])) ? null : (
+              <li key={k} className={right[k] ? '' : 'why-wrong'}>
+                <span className="why-note">{q.names[k]}</span>
+                <span className="why-val"><ModernValue ticks={q.answer[k]} rest={t.rest} /></span>
+                <span className="why-text">{q.why[k]}</span>
+              </li>
+            ))}
+          </ol>
+          {q.explanation && <div className="explain">{q.explanation}</div>}
+          <button className="btn" onClick={onNext}>{last ? 'Finish' : 'Next'}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Callout({ children, kind = 'note' }) {
+  return <div className={`callout callout-${kind}`}>{children}</div>
+}
+
+export { Fragment }

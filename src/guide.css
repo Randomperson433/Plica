@@ -1,0 +1,25 @@
+.guide { font-family: var(--serif); font-size: 18.5px; line-height: 1.6; color: #2b2824; }
+.guide-era { font-family: var(--sans); font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+.guide .glede { font-size: 21px; line-height: 1.5; color: var(--ink); }
+.guide h2 { font-weight: 500; font-size: 28px; margin: 40px 0 8px; color: var(--ink); }
+.guide h3 { font-weight: 500; font-size: 22px; margin: 26px 0 6px; color: var(--ink); }
+.guide ul, .guide ol { padding-left: 24px; }
+.guide li { margin-bottom: 6px; }
+.guide b { font-weight: 600; color: var(--ink); }
+.guide .callout { font-family: var(--sans); font-size: 14.5px; line-height: 1.55; }
+.guide .callout p { margin: 0 0 6px; }
+.gfigs { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: flex-end; margin: 10px 0 16px; }
+.gfigs-col { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 16px; }
+.gfig { margin: 6px 0; }
+.gfig canvas { display: block; }
+.gfig figcaption, .gcap { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 2px; }
+.gtable { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; margin: 12px 0 18px; }
+.gtable th { text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 1px solid var(--rule-strong); padding: 6px 8px; }
+.gtable td { border-bottom: 1px solid var(--rule); padding: 6px 8px; vertical-align: middle; }
+.gtable .passage-wrap { height: 60px; overflow: hidden; }
+.gtable .passage { margin-top: -40px; }
+.gtable .staff { display: none; }
+.guide-foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-family: var(--sans); font-size: 14px; }
+.guide-foot .btn { text-decoration: none; }
+.guide-others { display: flex; gap: 14px; color: var(--muted); }
+.guide-others a { color: var(--muted); }

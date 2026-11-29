@@ -1,0 +1,81 @@
+// Ligature renderer (shared by the Ligatures game, the guide and the home icon).
+// Void (white-notation) ligatures are drawn as outlines.
+const W = 16, H = 12, SP = H / 2, STEP = SP, TAIL = 44
+
+export function layoutSpec(spec) {
+  const notes = spec.notes, n = notes.length
+  const oblFirst = new Set((spec.obliquePairs || []).map(p => p[0]))
+  const rawY = [0]
+  for (let i = 1; i < n; i++) rawY.push(rawY[i - 1] + notes[i].dy * STEP)
+  const minY = Math.min(...rawY)
+  const ny = rawY.map(y => y - minY)
+  const rawX = [0]
+  for (let i = 1; i < n; i++) rawX.push(oblFirst.has(i - 1) ? rawX[i - 1] + W + 12 : rawX[i - 1] + W)
+  return { rawX, ny, noteW: rawX[n - 1] + W, minY, maxY: Math.max(...rawY) }
+}
+
+function drawSpec(ctx, spec, xOff, yOff, { hollow, color }) {
+  const notes = spec.notes, n = notes.length
+  const oblFirst = new Set((spec.obliquePairs || []).map(p => p[0]))
+  const oblSecond = new Set((spec.obliquePairs || []).map(p => p[1]))
+  const { rawX, ny } = layoutSpec(spec)
+  const NX = i => xOff + rawX[i]
+  const NY = i => yOff + ny[i]
+  ctx.fillStyle = color; ctx.strokeStyle = color
+  const conn = (x, ya, yb) => { const t = Math.min(ya, yb), b = Math.max(ya, yb) + H; ctx.fillRect(x, t, 1.4, b - t) }
+  const box = (x, y) => {
+    if (!hollow) { ctx.fillRect(x, y, W, H); return }
+    ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, W - 1.2, H - 1.2)
+    ctx.fillRect(x, y, 2, H); ctx.fillRect(x + W - 2, y, 2, H)
+  }
+  for (let i = 0; i < n; i++) {
+    const x = NX(i), y = NY(i)
+    if (oblFirst.has(i)) {
+      const x2 = NX(i + 1) + W, y2 = NY(i + 1)
+      ctx.beginPath()
+      ctx.moveTo(x, y); ctx.lineTo(x, y + H); ctx.lineTo(x2, y2 + H); ctx.lineTo(x2, y2)
+      ctx.closePath()
+      if (hollow) { ctx.lineWidth = 1.3; ctx.stroke() } else ctx.fill()
+      if (i > 0 && !oblFirst.has(i - 1) && !oblSecond.has(i - 1)) conn(x, NY(i - 1), y)
+      if (i + 2 < n && !oblFirst.has(i + 1)) conn(x2 - 1, y2, NY(i + 2))
+    } else if (!oblSecond.has(i)) {
+      box(x, y)
+      if (i > 0 && !oblFirst.has(i - 1) && !oblSecond.has(i - 1)) conn(x, NY(i - 1), y)
+    }
+  }
+  if (spec.upStemFirst) ctx.fillRect(NX(0), NY(0) - 38, 1.4, 38)
+  if (spec.downStemFirstLeft) ctx.fillRect(NX(0), NY(0), 1.4, TAIL)
+  if (spec.downStemLastRight) ctx.fillRect(NX(n - 1) + W - 1.4, NY(n - 1), 1.4, TAIL)
+}
+
+export function renderLigatures(canvas, specs, opts = {}) {
+  if (!Array.isArray(specs)) specs = [specs]
+  const { hollow = false, color = '#1c1b19', staff = true, scale = 1 } = opts
+  const layouts = specs.map(layoutSpec)
+  const allMinY = Math.min(...layouts.map(l => l.minY))
+  const allMaxY = Math.max(...layouts.map(l => l.maxY))
+  const noteRange = allMaxY - allMinY
+  const PT = 7 * SP, PB = TAIL + 14, PL = 18, GAP = 22
+  const totalNoteW = layouts.reduce((s, l) => s + l.noteW, 0) + GAP * (specs.length - 1)
+  const cw = totalNoteW + PL * 2
+  const ch = noteRange + H + PT + PB
+  const dpr = Math.max(2, window.devicePixelRatio || 1)
+  canvas.width = cw * dpr * scale; canvas.height = ch * dpr * scale
+  canvas.style.width = cw * scale + 'px'; canvas.style.height = ch * scale + 'px'
+  const ctx = canvas.getContext('2d')
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
+  if (staff) {
+    const staffMid = PT + Math.round(noteRange / (2 * SP)) * SP + SP
+    const staffTop = Math.round((staffMid - 2 * H) / SP) * SP
+    ctx.strokeStyle = 'rgba(28,27,25,0.28)'; ctx.lineWidth = 0.8
+    for (let k = 0; k <= 4; k++) {
+      const sy = staffTop + k * H
+      ctx.beginPath(); ctx.moveTo(4, sy); ctx.lineTo(cw - 4, sy); ctx.stroke()
+    }
+  }
+  let curX = PL
+  specs.forEach((spec, si) => {
+    drawSpec(ctx, spec, curX, PT + (layouts[si].minY - allMinY), { hollow, color })
+    curX += layouts[si].noteW + GAP
+  })
+}
