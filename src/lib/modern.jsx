@@ -31,7 +31,7 @@ export const modernName = ticks => NAMES[ticks] || `${ticks / TPM} minims`
 export const hasModern = ticks => !!PARTS[ticks]
 
 // geometry (px)
-const H = 40, CY = 30, NOTE_W = 14, DOT_W = 7, TIE_GAP = 8
+const H = 56, CY = 38, NOTE_W = 14, DOT_W = 7, TIE_GAP = 9
 
 function Note({ x, p }) {
   const whole = p.g === 'W'
@@ -49,11 +49,11 @@ function Note({ x, p }) {
     els.push(<path key="h" fillRule="evenodd" fill="currentColor" transform={`rotate(-22 ${cx} ${CY})`}
       d={ell(rx, ry) + (filled ? '' : ' ' + `M${cx - 3.8} ${CY} a3.8 1.7 0 1 1 7.6 0 a3.8 1.7 0 1 1 -7.6 0 Z`)} />)
     els.push(<line key="s" x1={stemX} y1={CY - 1} x2={stemX} y2={CY - 24} stroke="currentColor" strokeWidth="1.2" />)
-    if (p.g === 'E') els.push(<path key="f" d={`M${stemX} ${CY - 24} c0.5 5 7 6.5 5.5 14 c1-6 -3-8 -5.5-9.5 z`} fill="currentColor" />)
+    if (p.g === 'E') els.push(<path key="f" d={`M${stemX - 0.6} ${CY - 24} L${stemX + 0.6} ${CY - 24} C${stemX + 1.4} ${CY - 19} ${stemX + 8} ${CY - 16} ${stemX + 6} ${CY - 8} C${stemX + 6.5} ${CY - 13} ${stemX + 3} ${CY - 16} ${stemX + 0.6} ${CY - 17} Z`} fill="currentColor" />)
   }
   // augmentation dot: level with the notehead, just to its right
   if (p.dot) els.push(<circle key="d" cx={cx + rx + 4} cy={CY - 0.5} r="1.6" fill="currentColor" />)
-  if (p.trip) els.push(<text key="t" x={whole ? cx : stemX} y={CY - 27} textAnchor="middle" className="mv-trip">3</text>)
+  if (p.trip) els.push(<text key="t" x={whole ? cx : stemX} y={CY - 28} textAnchor="middle" className="mv-trip">3</text>)
   return <g>{els}</g>
 }
 
@@ -77,7 +77,7 @@ export function ModernValue({ ticks, rest }) {
       {parts.slice(1).map((p, i) => {
         // tie: a curve under the noteheads, from one note to the next
         const a = xs[i] + 7, b = xs[i + 1] + 5
-        return <path key={'tie' + i} d={`M${a} ${CY + 5} Q${(a + b) / 2} ${CY + 11} ${b} ${CY + 5}`} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        return <path key={'tie' + i} d={`M${a} ${CY + 7.5} Q${(a + b) / 2} ${CY + 15} ${b} ${CY + 7.5}`} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
       })}
     </svg>
   )

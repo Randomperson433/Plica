@@ -14,7 +14,51 @@ export function layoutSpec(spec) {
   return { rawX, ny, noteW: rawX[n - 1] + W, minY, maxY: Math.max(...rawY) }
 }
 
+// White (void) ligature, drawn as one pen-made shape: thick horizontal (or
+// slanted) strokes for each note, and a single hairline at every junction, so
+// the joins are never thicker than the outer sides.
+function drawHollow(ctx, spec, xOff, yOff, color) {
+  const n = spec.notes.length
+  const oblFirst = new Set((spec.obliquePairs || []).map(p => p[0]))
+  const { rawX, ny } = layoutSpec(spec)
+  const NX = i => xOff + rawX[i]
+  const NY = i => yOff + ny[i]
+  const TH = H * 0.25, LW = 1.2
+  ctx.fillStyle = color
+  const segs = []
+  for (let i = 0; i < n; i++) {
+    if (oblFirst.has(i)) {
+      segs.push({ obl: true, x0: NX(i), yL: NY(i), x1: NX(i + 1) + W, yR: NY(i + 1) })
+      i++
+    } else segs.push({ obl: false, x0: NX(i), yL: NY(i), x1: NX(i) + W, yR: NY(i) })
+  }
+  for (const g of segs) {
+    if (!g.obl) {
+      ctx.fillRect(g.x0, g.yL, g.x1 - g.x0, TH)
+      ctx.fillRect(g.x0, g.yL + H - TH, g.x1 - g.x0, TH)
+    } else {
+      ctx.beginPath()
+      ctx.moveTo(g.x0, g.yL); ctx.lineTo(g.x1, g.yR); ctx.lineTo(g.x1, g.yR + TH); ctx.lineTo(g.x0, g.yL + TH); ctx.closePath()
+      ctx.moveTo(g.x0, g.yL + H - TH); ctx.lineTo(g.x1, g.yR + H - TH); ctx.lineTo(g.x1, g.yR + H); ctx.lineTo(g.x0, g.yL + H); ctx.closePath()
+      ctx.fill()
+    }
+  }
+  const vert = (x, ya, yb, align) => {
+    const t = Math.min(ya, yb), b = Math.max(ya, yb) + H
+    const xx = align === 'left' ? x : align === 'right' ? x - LW : x - LW / 2
+    ctx.fillRect(xx, t, LW, b - t)
+  }
+  vert(segs[0].x0, segs[0].yL, segs[0].yL, 'left')
+  for (let k = 0; k < segs.length - 1; k++) vert(segs[k].x1, segs[k].yR, segs[k + 1].yL, 'mid')
+  const last = segs[segs.length - 1]
+  vert(last.x1, last.yR, last.yR, 'right')
+  if (spec.upStemFirst) ctx.fillRect(NX(0), NY(0) - 38, LW, 38)
+  if (spec.downStemFirstLeft) ctx.fillRect(NX(0), NY(0), LW, TAIL)
+  if (spec.downStemLastRight) ctx.fillRect(last.x1 - LW, NY(n - 1), LW, TAIL)
+}
+
 function drawSpec(ctx, spec, xOff, yOff, { hollow, color }) {
+  if (hollow) { drawHollow(ctx, spec, xOff, yOff, color); return }
   const notes = spec.notes, n = notes.length
   const oblFirst = new Set((spec.obliquePairs || []).map(p => p[0]))
   const oblSecond = new Set((spec.obliquePairs || []).map(p => p[1]))
