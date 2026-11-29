@@ -97,7 +97,7 @@ export function parse(tokens, mens, opts = {}) {
       if (X && X.dot && !dotUsed[xi] && RANK[X.k] === R) { dotAt = 0; dotUsed[xi] = true }
       for (let i = xi + 1; i < yi; i++) {
         const before = acc % unit
-        if (before + st[i].val > unit) return fail('a value straddles the grouping (syncopation)', i)
+        if (before + st[i].val > unit && !opts.relaxed) return fail('a value straddles the grouping (syncopation)', i)
         cur.push(i); acc += st[i].val
         if (acc % unit === 0) {
           items.push(cur); cur = []
@@ -109,8 +109,9 @@ export function parse(tokens, mens, opts = {}) {
           }
         }
       }
-      if (cur.length) return fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0])
-      const u = items.length
+      if (cur.length && !(opts.relaxed && acc % unit === 0)) return fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0])
+      if (cur.length) items.push(cur)
+      const u = opts.relaxed ? Math.round(acc / unit) : items.length
 
       const single = item => item.length === 1 && tokens[item[0]].k === small &&
         !tokens[item[0]].rest && !tokens[item[0]].col && st[item[0]].val === unit && !st[item[0]].alt
@@ -144,11 +145,9 @@ export function parse(tokens, mens, opts = {}) {
 
       if (dotAt === null) {
         if (u === 0) continue
-        if (isBiggerNote(xi) || isBiggerNote(yi)) {
-          if (u % 3 !== 0) return fail('would need partial imperfection', xi)
-          if (u > 3) return fail('ambiguous grouping', xi)
-          continue
-        }
+        // a larger note on either side can't be imperfected at this level
+        // (that would be partial imperfection, which the games leave out)
+        if (isBiggerNote(xi) && isBiggerNote(yi) && u % 3 !== 0) return fail('would need partial imperfection', xi)
         if (u === 2) {
           if (single(items[1]) && canAlterBefore) alter(items[1])
           else {
@@ -158,9 +157,10 @@ export function parse(tokens, mens, opts = {}) {
           continue
         }
         const r = u % 3
-        if (u >= 4 && r === 0) return fail('ambiguous: a multiple of three between large notes', xi)
+        if (u >= 4 && r === 0 && !opts.relaxed) return fail('ambiguous: a multiple of three between large notes', xi)
         if (r === 1) {
           if (!impX(xi)) {
+            if (isBiggerNote(xi)) return fail('would need partial imperfection', xi)
             if (xi >= 0 && !tokens[xi].rest && !tokens[xi].col && st[xi].imp === 0) return fail('cannot imperfect', xi)
             if (!fallbackY()) return fail('nothing to imperfect', xi)
           }
@@ -193,9 +193,9 @@ export function parse(tokens, mens, opts = {}) {
   for (let i = 0; i < n; i++) {
     const t = tokens[i]
     if (t.col) continue
-    if (mens.p === 2 && RANK[t.k] <= 2 && pos[i] % St !== 0) return fail('a semibrevis begins in the middle of a semibrevis', i)
+    if (mens.p === 2 && RANK[t.k] <= 2 && pos[i] % St !== 0 && !opts.relaxed) return fail('a semibrevis begins in the middle of a semibrevis', i)
     if (mens.t === 2 && RANK[t.k] <= 1 && pos[i] % Bt !== 0) return fail('a brevis begins in the middle of a tempus', i)
-    if ((mens.m || 2) === 2 && t.k === 'L' && pos[i] % Lt !== 0) return fail('a longa begins in the middle of a modus', i)
+    if ((mens.m || 2) === 2 && t.k === 'L' && pos[i] % Lt !== 0 && !opts.relaxed) return fail('a longa begins in the middle of a modus', i)
   }
   if (acc % Bt !== 0) return fail('the passage does not end on a whole tempus')
   if (opts.wholeModus && acc % Lt !== 0) return fail('the passage does not end on a whole modus')
@@ -338,14 +338,16 @@ export function genGuess(targetId) {
 
 // ─── Coloration generator ────────────────────────────────────────────────────
 // Each recipe: context chunks (one perfection each) and colored chunks.
+// Coloration comes in groups: scribes colored a single note only when the
+// rules alone would have read it as perfect, so the games stick to groups.
 const COLOR_RECIPES = {
   O: {
     mens: MENS.O,
     plain: [['B'], ['S', 'S', 'S'], ['B', 'S'], ['S', 'S']],
     colored: {
       easy: [['Bc', 'Bc', 'Bc']],
-      medium: [['Bc', 'Bc', 'Bc'], ['Bc', 'S']],
-      expert: [['Bc', 'Bc', 'Bc'], ['Bc', 'S'], ['Bc', 'S', 'Bc', 'S']],
+      medium: [['Bc', 'Bc', 'Bc']],
+      expert: [['Bc', 'Bc', 'Bc'], ['Bc', 'Bc', 'Bc', 'Bc', 'Bc', 'Bc']],
     },
   },
   C: {
@@ -362,8 +364,8 @@ const COLOR_RECIPES = {
     plain: [['B'], ['S', 'S'], ['S', 'M', 'S'], ['M', 'M', 'M', 'S']],
     colored: {
       easy: [['Sc', 'Sc', 'Sc']],
-      medium: [['Sc', 'Sc', 'Sc'], ['Sc', 'M', 'S']],
-      expert: [['Sc', 'Sc', 'Sc'], ['Sc', 'M', 'S'], ['Sc', 'M', 'Sc', 'M']],
+      medium: [['Sc', 'Sc', 'Sc']],
+      expert: [['Sc', 'Sc', 'Sc'], ['Sc', 'Sc', 'Sc', 'Sc', 'Sc', 'Sc']],
     },
   },
 }

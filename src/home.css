@@ -27,3 +27,5 @@
   .home-card { flex-direction: column; align-items: stretch; padding: 14px; }
   .home-icon-wrap { width: 100%; }
 }
+
+.home-wide { grid-column: 1 / -1; }

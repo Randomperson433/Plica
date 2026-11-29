@@ -224,9 +224,9 @@ function ColorationGuide() {
         <li><b>On an imperfect value</b>, coloration means three in the time of two (a triplet). Under C, three {c} semibreves fill the time of two.</li>
       </ul>
       <p>Either way each colored note is worth two thirds of its plain value. What differs is how they group. Colored notes are never altered and are not imperfected further.</p>
+      <p>Coloration nearly always comes in groups. A scribe colored a single note only when there was no other way to write it, where the rules on their own would read the note as perfect (a brevis before another brevis, say). If ordinary imperfection gives the same result, the note is left uncolored.</p>
       <div className="gfigs-col">
         <Worked tokens={[T('B', 4), { k: 'B', y: 5, col: true }, { k: 'B', y: 4, col: true }, { k: 'B', y: 3, col: true }, T('B', 4)]} mens={MENS.O} sign="O" caption={`Under O: three ${c} breves = two perfect breves.`} />
-        <Worked tokens={[T('B', 4), { k: 'B', y: 5, col: true }, T('S', 4), T('B', 3)]} mens={MENS.O} sign="O" caption={`Under O: a ${c} brevis plus a semibrevis makes one perfection; the color just shows the imperfection.`} />
         <Worked tokens={[T('B', 4), { k: 'S', y: 5, col: true }, { k: 'S', y: 4, col: true }, { k: 'S', y: 3, col: true }, T('B', 4)]} mens={MENS.C} sign="C" caption={`Under C: three ${c} semibreves = two semibreves, a triplet.`} />
       </div>
       <h2>Values at a glance (in minims)</h2>

@@ -281,6 +281,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
     <div className="card">
       {q.tag && <div className="qtag">{q.tag}</div>}
       <div className="prompt">{richNode(q.prompt)}</div>
+      {q.image}
       <div className="figure">
         <Passage
           tokens={q.tokens}
@@ -290,6 +291,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
           onDropValue={place}
           onSlotClick={onSlotClick}
           bars={checked ? q.bars : null}
+          era={q.era}
         />
       </div>
       {!checked && (

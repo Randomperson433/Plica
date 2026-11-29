@@ -35,14 +35,14 @@ const MODES = {
   black: [
     { id: 'tempus:easy', level: 'Easy', label: 'Breves and semibreves', desc: 'Tempus perfectum: imperfection, alteration, similis ante similem.' },
     { id: 'prolatio:easy', level: 'Easy', label: 'Semibreves and minims', desc: 'Prolatio maior: the same rules one level down.' },
-    { id: 'mixed:medium', level: 'Medium', label: 'Dots and rests', desc: 'Dots of division and perfection, rests that imperfect but never change.' },
+    { id: 'mixed:medium', level: 'Medium', label: 'Dots and rests', desc: 'Dots and rests, mixing O, C· and ⊙ so you have to watch the mensuration.' },
     { id: 'modus:expert', level: 'Expert', label: 'Longae and breves', desc: 'Perfect modus, as in motet tenors.' },
     { id: 'both:expert', level: 'Expert', label: 'Two levels at once', desc: 'Tempus perfectum with prolatio maior: semibreves and breves both perfect.' },
   ],
   white: [
     { id: 'tempus:easy', level: 'Easy', label: 'Breves and semibreves', desc: 'Under O: imperfection, alteration, similis ante similem.' },
     { id: 'prolatio:easy', level: 'Easy', label: 'Semibreves and minims', desc: 'Under C·: the same rules one level down.' },
-    { id: 'mixed:medium', level: 'Medium', label: 'Dots and rests', desc: 'Dots of division and perfection, rests, minims inside O.' },
+    { id: 'mixed:medium', level: 'Medium', label: 'Dots and rests', desc: 'Dots and rests, mixing O, C· and ⊙ so you have to watch the mensuration.' },
     { id: 'both:expert', level: 'Expert', label: 'Two levels at once', desc: 'Under ⊙: semibreves and breves both perfect.' },
   ],
 }
@@ -53,7 +53,7 @@ export default function Perfection() {
   const make = useMemo(() => {
     if (!mode) return null
     const [setup, diff] = mode.split(':')
-    return () => question(setup === 'mixed' ? pick(['tempus', 'tempus', 'prolatio']) : setup, diff, era)
+    return () => question(setup === 'mixed' ? pick(['tempus', 'prolatio', 'both']) : setup, diff, era)
   }, [mode, era])
   const modes = MODES[era]
   const active = mode && modes.some(m => m.id === mode)

@@ -141,6 +141,16 @@ export function drawToken(ctx, t, x, w, era) {
       if (t.caudata) line(ctx, cx, cy + h / 2, cx, cy + h / 2 + SP * 2.3, 1.4, color)
     }
   }
+  if (t.lig) {
+    // editorial ligature bracket, as in modern editions
+    const by = yOf(-5.5)
+    ctx.fillStyle = INK
+    const x0 = t.lig === 'start' ? cx - SP * 0.6 : x
+    const x1 = t.lig === 'end' ? cx + SP * 0.6 : x + w
+    ctx.fillRect(x0, by, x1 - x0, 1.2)
+    if (t.lig === 'start') ctx.fillRect(x0, by, 1.2, SP * 0.6)
+    if (t.lig === 'end') ctx.fillRect(x1 - 1.2, by, 1.2, SP * 0.6)
+  }
   if (t.dot) {
     const dy = t.rest ? yOf(3) : yOf(((t.y ?? 4) % 2 === 0) ? (t.y ?? 4) - 1 : (t.y ?? 4))
     ctx.fillStyle = INK

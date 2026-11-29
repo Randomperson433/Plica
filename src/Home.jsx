@@ -29,6 +29,12 @@ function Icon({ kind }) {
       drawToken(ctx, { k: 'L', y: 3 }, 12, 3 * SP, era)
       drawToken(ctx, { k: 'B', y: 5, dot: true }, 56, 3.6 * SP, era)
       drawToken(ctx, { k: 'S', y: 4 }, 110, 2.4 * SP, era)
+    } else if (kind === 'sources') {
+      drawToken(ctx, { k: 'B', y: 4, dot: true }, 6, 3.4 * SP, 'black')
+      drawToken(ctx, { k: 'S', y: 3 }, 54, 2 * SP, 'black')
+      drawToken(ctx, { k: 'M', y: 4 }, 82, 2 * SP, 'black')
+      drawToken(ctx, { k: 'M', y: 5 }, 108, 2 * SP, 'black')
+      drawToken(ctx, { k: 'S', y: 6 }, 132, 2 * SP, 'black')
     } else if (kind === 'coloration') {
       drawToken(ctx, { k: 'B', y: 4 }, 16, 3 * SP, era)
       drawToken(ctx, { k: 'B', y: 3, col: true }, 58, 3 * SP, era)
@@ -47,6 +53,8 @@ const GAMES = [
     desc: { black: 'Work out what each note is really worth, then drag in its modern value.', white: 'Work out what each note is really worth under O, C· and ⊙, then drag in its modern value.' } },
   { id: 'coloration', title: 'Coloration', accent: '#9b2c2c', path: '/coloration',
     desc: { black: 'Red notes: imperfection on perfect values, three-for-two on imperfect ones, and Vitry’s other uses.', white: 'Blackened notes: hemiola, triplets, minor color and the look-alikes.' } },
+  { id: 'sources', title: 'From the sources', accent: '#5b4a2e', path: '/sources', noGuide: true,
+    desc: { black: 'Real staves from real manuscripts, starting with Machaut’s Dous viaire gracieus. Read the facsimile and write out the rhythm.', white: 'Real staves from real manuscripts, starting with Machaut’s Dous viaire gracieus. Read the facsimile and write out the rhythm.' } },
 ]
 
 export default function Home() {
@@ -61,7 +69,7 @@ export default function Home() {
       </header>
       <div className="home-grid">
         {GAMES.map(g => (
-          <div key={g.id} className="home-card" style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
+          <div key={g.id} className={`home-card${g.id === 'sources' ? ' home-wide' : ''}`} style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
             role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(g.path) }}>
             <div className="home-icon-wrap"><Icon kind={g.id} /></div>
             <div className="home-card-body">
@@ -69,7 +77,7 @@ export default function Home() {
               <p>{rich(g.desc[era])}</p>
               <div className="home-links">
                 <span className="home-play">Practice →</span>
-                <Link to={`/guide/${g.id}`} onClick={e => e.stopPropagation()}>Read the guide</Link>
+                {!g.noGuide && <Link to={`/guide/${g.id}`} onClick={e => e.stopPropagation()}>Read the guide</Link>}
               </div>
             </div>
           </div>

@@ -1,0 +1,458 @@
+[
+ {
+  "id": "dous-viaire",
+  "title": "Dous viaire gracieus",
+  "composer": "Guillaume de Machaut",
+  "genre": "Rondeau",
+  "era": "black",
+  "mens": {
+   "m": 2,
+   "t": 3,
+   "p": 2,
+   "name": "tempus perfectum, prolatio minor (modus imperfectus)"
+  },
+  "source": "Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A)",
+  "link": "https://gallica.bnf.fr/ark:/12148/btv1b84490444/f973.item",
+  "credits": "Image: Source gallica.bnf.fr / BnF. Encoding: Karen Desmond, Measuring Polyphony (measuringpolyphony.org), CC BY 3.0. Rhythm worked out by Plica’s rules engine; checked against the other voice (both total 15 tempora) and the consonance at every tempus.",
+  "excerpts": [
+   {
+    "id": "dous-viaire-cantus-1",
+    "voice": "Cantus",
+    "level": "Expert",
+    "image": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/214,218,2899,492/full/0/native.jpg",
+    "clef": [
+     "C",
+     3
+    ],
+    "tokens": [
+     {
+      "k": "B",
+      "y": 6,
+      "dot": true
+     },
+     {
+      "k": "S",
+      "y": 5
+     },
+     {
+      "k": "M",
+      "y": 6
+     },
+     {
+      "k": "M",
+      "y": 7
+     },
+     {
+      "k": "S",
+      "y": 8
+     },
+     {
+      "k": "S",
+      "y": 7
+     },
+     {
+      "k": "B",
+      "y": 6
+     },
+     {
+      "k": "S",
+      "y": 5
+     },
+     {
+      "k": "S",
+      "y": 6
+     },
+     {
+      "k": "B",
+      "y": 7
+     },
+     {
+      "k": "S",
+      "rest": true
+     },
+     {
+      "k": "S",
+      "y": 0
+     },
+     {
+      "k": "M",
+      "y": 1
+     },
+     {
+      "k": "M",
+      "y": 2
+     },
+     {
+      "k": "S",
+      "y": 1
+     },
+     {
+      "k": "S",
+      "rest": true
+     },
+     {
+      "k": "S",
+      "y": 7,
+      "lig": "start"
+     },
+     {
+      "k": "S",
+      "y": 8,
+      "lig": "end"
+     },
+     {
+      "k": "S",
+      "y": 7
+     },
+     {
+      "k": "S",
+      "y": 6
+     },
+     {
+      "k": "M",
+      "y": 7
+     },
+     {
+      "k": "M",
+      "y": 6
+     },
+     {
+      "k": "S",
+      "y": 5
+     },
+     {
+      "k": "M",
+      "y": 3
+     },
+     {
+      "k": "M",
+      "y": 4
+     },
+     {
+      "k": "M",
+      "y": 5
+     },
+     {
+      "k": "M",
+      "y": 4
+     },
+     {
+      "k": "S",
+      "y": 3
+     },
+     {
+      "k": "S",
+      "rest": true
+     },
+     {
+      "k": "S",
+      "y": 3
+     },
+     {
+      "k": "S",
+      "y": 7
+     },
+     {
+      "k": "M",
+      "y": 6
+     },
+     {
+      "k": "S",
+      "y": 7
+     },
+     {
+      "k": "M",
+      "y": 8
+     },
+     {
+      "k": "L",
+      "y": 5
+     },
+     {
+      "k": "L",
+      "rest": true
+     }
+    ],
+    "answer": [
+     6,
+     2,
+     1,
+     1,
+     2,
+     2,
+     4,
+     2,
+     4,
+     4,
+     2,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     1,
+     2,
+     1,
+     12,
+     12
+    ],
+    "why": [
+     "perfect",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "imperfected a parte ante by the preceding semibrevis",
+     "regular value",
+     "altered: the second of two semibreves before a brevis",
+     "imperfected a parte post by the following semibrevis",
+     "rest: fixed value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "rest: fixed value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "rest: fixed value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "rest: fixed value"
+    ]
+   },
+   {
+    "id": "dous-viaire-tenor-1",
+    "voice": "Tenor, staff 1",
+    "level": "Medium",
+    "image": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/226,710,993,417/full/0/native.jpg",
+    "clef": [
+     "C",
+     4
+    ],
+    "tokens": [
+     {
+      "k": "B",
+      "y": 6,
+      "lig": "start"
+     },
+     {
+      "k": "B",
+      "y": 5,
+      "lig": "end"
+     },
+     {
+      "k": "S",
+      "y": 4,
+      "dot": true
+     },
+     {
+      "k": "S",
+      "y": 5,
+      "lig": "start"
+     },
+     {
+      "k": "S",
+      "y": 6,
+      "lig": "mid"
+     },
+     {
+      "k": "B",
+      "y": 5,
+      "lig": "end"
+     },
+     {
+      "k": "S",
+      "y": 6
+     },
+     {
+      "k": "B",
+      "y": 5
+     },
+     {
+      "k": "B",
+      "rest": true
+     }
+    ],
+    "answer": [
+     6,
+     4,
+     2,
+     2,
+     4,
+     4,
+     2,
+     6,
+     6
+    ],
+    "why": [
+     "perfect: before a like note (similis ante similem)",
+     "imperfected a parte post by the following semibrevis",
+     "regular value",
+     "regular value",
+     "altered: the second of two semibreves before a brevis",
+     "imperfected a parte post by the following semibrevis",
+     "regular value",
+     "perfect: before a like rest (similis ante similem)",
+     "rest: fixed value"
+    ]
+   },
+   {
+    "id": "dous-viaire-tenor-2",
+    "voice": "Tenor, staff 2",
+    "level": "Expert",
+    "image": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/1243,718,1862,425/full/0/native.jpg",
+    "clef": [
+     "C",
+     3
+    ],
+    "tokens": [
+     {
+      "k": "S",
+      "y": 0
+     },
+     {
+      "k": "M",
+      "y": 1
+     },
+     {
+      "k": "M",
+      "y": 2
+     },
+     {
+      "k": "S",
+      "y": 1
+     },
+     {
+      "k": "S",
+      "y": 3
+     },
+     {
+      "k": "B",
+      "y": 4
+     },
+     {
+      "k": "S",
+      "y": 5
+     },
+     {
+      "k": "B",
+      "y": 6
+     },
+     {
+      "k": "M",
+      "rest": true
+     },
+     {
+      "k": "M",
+      "y": 7
+     },
+     {
+      "k": "S",
+      "y": 7
+     },
+     {
+      "k": "M",
+      "rest": true
+     },
+     {
+      "k": "M",
+      "y": 6
+     },
+     {
+      "k": "S",
+      "y": 5
+     },
+     {
+      "k": "S",
+      "y": 3,
+      "lig": "start"
+     },
+     {
+      "k": "S",
+      "y": 4,
+      "lig": "mid"
+     },
+     {
+      "k": "L",
+      "y": 5,
+      "lig": "end"
+     },
+     {
+      "k": "L",
+      "rest": true
+     }
+    ],
+    "answer": [
+     2,
+     1,
+     1,
+     2,
+     2,
+     4,
+     2,
+     4,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     12,
+     12
+    ],
+    "why": [
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "imperfected a parte ante by the preceding semibrevis",
+     "regular value",
+     "imperfected a parte ante by the preceding semibrevis",
+     "rest: fixed value",
+     "regular value",
+     "regular value",
+     "rest: fixed value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "regular value",
+     "rest: fixed value"
+    ]
+   }
+  ]
+ }
+]
