@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useEra, EraToggle } from './lib/era'
 import { setupCanvas, drawStaff, drawToken, drawSign, SP } from './lib/draw'
 import { renderLigatures } from './lib/ligature'
+import { rich } from './components/sign'
 import './home.css'
 
 const ICON_W = 160, ICON_H = 112
@@ -65,7 +66,7 @@ export default function Home() {
             <div className="home-icon-wrap"><Icon kind={g.id} /></div>
             <div className="home-card-body">
               <h2>{g.title}</h2>
-              <p>{g.desc[era]}</p>
+              <p>{rich(g.desc[era])}</p>
               <div className="home-links">
                 <span className="home-play">Practice →</span>
                 <Link to={`/guide/${g.id}`} onClick={e => e.stopPropagation()}>Read the guide</Link>

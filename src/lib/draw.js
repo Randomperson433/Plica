@@ -99,7 +99,7 @@ export function drawToken(ctx, t, x, w, era) {
     const cy = yOf(t.y ?? 4)
     const h = SP * 0.98
     if (t.k === 'L' || t.k === 'B') {
-      const bw = SP * 1.35
+      const bw = SP * 1.1
       body(ctx, 'rect', cx, cy, bw, h, fill, color)
       if (t.k === 'L') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
     } else {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { drawColumn, SP, STAFF_TOP, STAFF } from '../lib/draw'
 import { useEra, EraToggle } from '../lib/era'
 import { ModernValue, modernName } from '../lib/modern'
+import { richNode, rich } from './sign'
 
 // ─── One column of notation ──────────────────────────────────────────────────
 export function Glyph({ t, era, staff }) {
@@ -104,7 +105,7 @@ export function Shell({ title, accent, guide, children, onTitle }) {
       <header className="topbar">
         <Link to="/" className="crumb">Plica</Link>
         <span className="crumb-sep">/</span>
-        <button className="crumb crumb-title" onClick={onTitle}>{title}</button>
+        <button className="crumb crumb-title" onClick={onTitle}>{rich(title)}</button>
         <div className="topbar-right">
           {guide && <Link to={guide} className="guide-link">Guide</Link>}
           <EraToggle compact />
@@ -121,8 +122,8 @@ export function ModeCards({ modes, onPick }) {
       {modes.map(m => (
         <button key={m.id} className="mode" onClick={() => onPick(m.id)}>
           <span className="mode-level">{m.level}</span>
-          <span className="mode-name">{m.label}</span>
-          <span className="mode-desc">{m.desc}</span>
+          <span className="mode-name">{rich(m.label)}</span>
+          <span className="mode-desc">{rich(m.desc)}</span>
         </button>
       ))}
     </div>
@@ -208,7 +209,7 @@ function MCQuestion({ q, onAnswer, onNext, last }) {
   return (
     <div className="card">
       {q.tag && <div className="qtag">{q.tag}</div>}
-      <div className="prompt">{q.prompt}</div>
+      <div className="prompt">{richNode(q.prompt)}</div>
       {q.figure && <div className="figure">{q.figure}</div>}
       <div className={`options${q.options.length > 4 ? ' options-many' : ''}`}>
         {q.options.map((o, k) => {
@@ -221,7 +222,7 @@ function MCQuestion({ q, onAnswer, onNext, last }) {
           return (
             <button key={k} className={cls} onClick={() => choose(k)} disabled={answered}>
               <span className="opt-key">{k + 1}</span>
-              <span className="opt-label">{o.label}</span>
+              <span className="opt-label">{richNode(o.label)}</span>
             </button>
           )
         })}
@@ -231,7 +232,7 @@ function MCQuestion({ q, onAnswer, onNext, last }) {
           <div className={`verdict ${q.options[chosen].correct ? 'v-ok' : 'v-no'}`}>
             {q.options[chosen].correct ? 'Correct.' : 'Not quite.'}
           </div>
-          {q.explanation && <div className="explain">{q.explanation}</div>}
+          {q.explanation && <div className="explain">{richNode(q.explanation)}</div>}
           <button className="btn" onClick={onNext}>{last ? 'Finish' : 'Next'}</button>
         </div>
       )}
@@ -279,7 +280,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
   return (
     <div className="card">
       {q.tag && <div className="qtag">{q.tag}</div>}
-      <div className="prompt">{q.prompt}</div>
+      <div className="prompt">{richNode(q.prompt)}</div>
       <div className="figure">
         <Passage
           tokens={q.tokens}
@@ -313,11 +314,11 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
               <li key={k} className={right[k] ? '' : 'why-wrong'}>
                 <span className="why-note">{q.names[k]}</span>
                 <span className="why-val"><ModernValue ticks={q.answer[k]} rest={t.rest} /></span>
-                <span className="why-text">{q.why[k]}</span>
+                <span className="why-text">{rich(q.why[k])}</span>
               </li>
             ))}
           </ol>
-          {q.explanation && <div className="explain">{q.explanation}</div>}
+          {q.explanation && <div className="explain">{richNode(q.explanation)}</div>}
           <button className="btn" onClick={onNext}>{last ? 'Finish' : 'Next'}</button>
         </div>
       )}
@@ -326,7 +327,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
 }
 
 export function Callout({ children, kind = 'note' }) {
-  return <div className={`callout callout-${kind}`}>{children}</div>
+  return <div className={`callout callout-${kind}`}>{richNode(children)}</div>
 }
 
 export { Fragment }

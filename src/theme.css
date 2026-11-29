@@ -124,7 +124,7 @@ a { color: inherit; }
 .glyph { display: block; }
 .plabel { font-size: 13px; min-height: 22px; color: var(--muted); }
 .slot {
-  min-width: 44px; height: 46px; margin: 2px 1px 0; border-radius: 8px;
+  min-width: 44px; height: 50px; margin: 2px 1px 0; border-radius: 8px;
   border: 1.5px dashed var(--rule-strong); background: transparent; cursor: pointer;
   display: grid; place-items: center; padding: 0;
 }
@@ -144,11 +144,11 @@ a { color: inherit; }
 .card .row { justify-content: center; }
 .card .after .row { justify-content: flex-start; }
 
-.mv { display: inline-flex; align-items: center; font-family: var(--music); font-size: 26px; line-height: 1; }
-.mv-part { display: inline-flex; align-items: center; position: relative; }
-.mv-dot { font-family: var(--sans); font-size: 18px; font-weight: 700; margin-left: 1px; }
-.mv-tie { font-family: var(--sans); font-size: 14px; color: var(--muted); margin: 0 1px; }
-.mv-trip { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-family: var(--serif); font-style: italic; font-size: 11px; color: var(--accent); }
+.mv { display: inline-block; vertical-align: middle; color: var(--ink); overflow: visible; }
+.mv-rest { display: inline-flex; align-items: center; font-family: var(--music); font-size: 26px; line-height: 1; }
+.mv-rdot { font-family: var(--sans); font-size: 18px; font-weight: 700; }
+.mv-trip { font-family: var(--serif); font-style: italic; font-size: 11px; fill: var(--accent); }
+.sg { display: inline-block; width: 0.95em; height: 1.05em; vertical-align: -0.2em; margin: 0 0.04em; }
 .mv-text { font-family: var(--sans); font-size: 14px; }
 
 .why { list-style: none; padding: 0; margin: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }

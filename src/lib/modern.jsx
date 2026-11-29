@@ -1,8 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-// Modern equivalents at 1:4 reduction (minima = eighth note)
+// Modern equivalents at 1:4 reduction (minima = eighth note), drawn in SVG
 import { TPM } from './engine'
 
-const G = { W: '\u{1D15D}', H: '\u{1D15E}', Q: '\u{1D15F}', E: '\u{1D160}' }
 const R = { W: '\u{1D13B}', H: '\u{1D13C}', Q: '\u{1D13D}', E: '\u{1D13E}' }
 
 // ticks → list of tied parts
@@ -31,20 +30,56 @@ const NAMES = {
 export const modernName = ticks => NAMES[ticks] || `${ticks / TPM} minims`
 export const hasModern = ticks => !!PARTS[ticks]
 
+// geometry (px)
+const H = 40, CY = 30, NOTE_W = 14, DOT_W = 7, TIE_GAP = 8
+
+function Note({ x, p }) {
+  const whole = p.g === 'W'
+  const filled = p.g === 'Q' || p.g === 'E'
+  const cx = x + (whole ? 7 : 6)
+  const rx = whole ? 6.2 : 4.9, ry = whole ? 4 : 3.6
+  const stemX = cx + rx - 0.7
+  const els = []
+  const ell = (a, b) => `M${cx - a} ${CY} a${a} ${b} 0 1 0 ${2 * a} 0 a${a} ${b} 0 1 0 ${-2 * a} 0 Z`
+  if (whole) {
+    // outer head minus a tilted inner hole
+    els.push(<path key="h" fillRule="evenodd" fill="currentColor"
+      d={ell(rx, ry) + ' ' + `M${cx - 1.88} ${CY + 0.68} a2 3.1 -20 1 1 3.76 -1.37 a2 3.1 -20 1 1 -3.76 1.37 Z`} />)
+  } else {
+    els.push(<path key="h" fillRule="evenodd" fill="currentColor" transform={`rotate(-22 ${cx} ${CY})`}
+      d={ell(rx, ry) + (filled ? '' : ' ' + `M${cx - 3.8} ${CY} a3.8 1.7 0 1 1 7.6 0 a3.8 1.7 0 1 1 -7.6 0 Z`)} />)
+    els.push(<line key="s" x1={stemX} y1={CY - 1} x2={stemX} y2={CY - 24} stroke="currentColor" strokeWidth="1.2" />)
+    if (p.g === 'E') els.push(<path key="f" d={`M${stemX} ${CY - 24} c0.5 5 7 6.5 5.5 14 c1-6 -3-8 -5.5-9.5 z`} fill="currentColor" />)
+  }
+  // augmentation dot: level with the notehead, just to its right
+  if (p.dot) els.push(<circle key="d" cx={cx + rx + 4} cy={CY - 0.5} r="1.6" fill="currentColor" />)
+  if (p.trip) els.push(<text key="t" x={whole ? cx : stemX} y={CY - 27} textAnchor="middle" className="mv-trip">3</text>)
+  return <g>{els}</g>
+}
+
 export function ModernValue({ ticks, rest }) {
   const parts = PARTS[ticks]
   if (!parts) return <span className="mv mv-text">{ticks / TPM}</span>
+  if (rest) {
+    return (
+      <span className="mv mv-rest" title={modernName(ticks) + ' rest'}>
+        {parts.map((p, i) => <span key={i} className="mv-glyph">{R[p.g]}{p.dot && <span className="mv-rdot">.</span>}</span>)}
+      </span>
+    )
+  }
+  const xs = []
+  let x = 1
+  for (const p of parts) { xs.push(x); x += NOTE_W + (p.dot ? DOT_W : 0) + TIE_GAP }
+  const w = x - TIE_GAP + 1
   return (
-    <span className="mv" title={modernName(ticks) + (rest ? ' rest' : '')}>
-      {parts.map((p, i) => (
-        <span key={i} className="mv-part">
-          {i > 0 && <span className="mv-tie">‿</span>}
-          <span className="mv-glyph">{rest ? R[p.g] : G[p.g]}</span>
-          {p.dot && <span className="mv-dot">.</span>}
-          {p.trip && <span className="mv-trip">3</span>}
-        </span>
-      ))}
-    </span>
+    <svg className="mv" width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label={modernName(ticks)}>
+      {parts.map((p, i) => <Note key={i} x={xs[i]} p={p} />)}
+      {parts.slice(1).map((p, i) => {
+        // tie: a curve under the noteheads, from one note to the next
+        const a = xs[i] + 7, b = xs[i + 1] + 5
+        return <path key={'tie' + i} d={`M${a} ${CY + 5} Q${(a + b) / 2} ${CY + 11} ${b} ${CY + 5}`} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      })}
+    </svg>
   )
 }
 

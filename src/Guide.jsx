@@ -5,6 +5,7 @@ import { useEra, ERA_LABEL } from './lib/era'
 import { renderLigatures } from './lib/ligature'
 import { parse, MENS } from './lib/engine'
 import { ModernValue } from './lib/modern'
+import { Rich, rich } from './components/sign'
 import './guide.css'
 
 const CLEF = { type: 'clef' }
@@ -13,7 +14,7 @@ function LigFig({ specs, caption }) {
   const ref = useRef(null)
   const { era } = useEra()
   useEffect(() => { if (ref.current) renderLigatures(ref.current, specs, { hollow: era === 'white', scale: 1.2 }) }, [specs, era])
-  return <figure className="gfig"><canvas ref={ref} />{caption && <figcaption>{caption}</figcaption>}</figure>
+  return <figure className="gfig"><canvas ref={ref} />{caption && <figcaption>{rich(caption)}</figcaption>}</figure>
 }
 
 // A passage with its parsed modern values printed underneath
@@ -25,7 +26,7 @@ function Worked({ tokens, mens, sign, caption }) {
   return (
     <figure className="gfig">
       <Passage tokens={tokens} prefix={prefix} labels={labels} />
-      {caption && <figcaption>{caption}</figcaption>}
+      {caption && <figcaption>{rich(caption)}</figcaption>}
     </figure>
   )
 }
@@ -37,7 +38,7 @@ const R = (k, extra = {}) => ({ k, rest: true, ...extra })
 function LigaturesGuide() {
   const { era } = useEra()
   return (
-    <>
+    <Rich>
       <p className="glede">A ligature binds two or more notes into one written shape. Its rhythm is read from the shape alone, using two questions: what is the first note (its <i>proprietas</i>), and what is the last note (its <i>perfectio</i>)? Every note in the middle is a brevis.</p>
       <h2>The first note</h2>
       <p>Look at how the ligature begins and which way it moves.</p>
@@ -70,7 +71,7 @@ function LigaturesGuide() {
       <h2>In both eras</h2>
       <p>The rules carry over from black to white notation unchanged; white ligatures are simply void. {era === 'white' ? 'By the late fifteenth century the most common ligature by far was the c.o.p. pair (S S), but all forms stayed in use.' : 'In black notation the shapes are full.'} Once you know the values, imperfection and alteration apply to the notes inside a ligature exactly as they do to separate notes.</p>
       <Callout>The game uses these values: L, B or S for each note, in order.</Callout>
-    </>
+    </Rich>
   )
 }
 
@@ -78,7 +79,7 @@ function LigaturesGuide() {
 function MensurationGuide() {
   const { era } = useEra()
   return (
-    <>
+    <Rich>
       <p className="glede">Mensuration says how many of each value make up the next one up. It operates on three levels: <b>modus</b> (longa to brevis), <b>tempus</b> (brevis to semibrevis) and <b>prolatio</b> (semibrevis to minima). Each level is either perfect, in threes, or imperfect, in twos.</p>
       <h2>The four combinations</h2>
       <table className="gtable">
@@ -150,7 +151,7 @@ function MensurationGuide() {
           <Callout kind="warn">O3 and C3 are genuinely ambiguous: Tinctoris complained that some sang Ockeghem's O3 as tripla and others as sesquialtera. The games leave them out of scored questions.</Callout>
         </>
       )}
-    </>
+    </Rich>
   )
 }
 
@@ -159,7 +160,7 @@ function PerfectionGuide() {
   const { era } = useEra()
   const O = MENS.O
   return (
-    <>
+    <Rich>
       <p className="glede">In a perfect mensuration a note is worth three of the next smaller value, but context can change that. A small note next to a large one can take a third away from it (<b>imperfection</b>), or a small note can double (<b>alteration</b>). The rules below are the standard ones; Tinctoris, Muris and the modern textbooks (Apel, Duffin) agree on them.</p>
       <h2>Counting between large notes</h2>
       <p>Take two large notes (say breves under O) and count the smaller notes (semibreves) between them:</p>
@@ -204,7 +205,7 @@ function PerfectionGuide() {
       </Callout>
       <h2>Transcribing</h2>
       <p>The games use a 1:4 reduction: minima = eighth note, semibrevis = quarter, brevis = half. Under O a perfect brevis is a dotted half; imperfect, a half. After you check an answer, barlines appear at each tempus so you can see how the perfections fell.</p>
-    </>
+    </Rich>
   )
 }
 
@@ -213,7 +214,7 @@ function ColorationGuide() {
   const { era } = useEra()
   const c = era === 'black' ? 'red' : 'blackened'
   return (
-    <>
+    <Rich>
       <p className="glede">{era === 'black'
         ? 'In black notation, coloration means writing notes in red (or, in some later sources, void).'
         : 'In white notation, coloration means filling in the normally void noteheads.'} The core meaning is simple and depends on whether the colored value is perfect or imperfect.</p>
@@ -266,7 +267,7 @@ function ColorationGuide() {
           </ul>
         </>
       )}
-    </>
+    </Rich>
   )
 }
 

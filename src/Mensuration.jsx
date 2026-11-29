@@ -149,7 +149,7 @@ const ITALIAN_BANK = [
   () => {
     const opts = [['O', '3'], ['C', '1⅓'], ['Od', '4½'], ['Cd', '2']]
     const [id, val] = pick(opts)
-    return mc(`In ars subtilior sources, the French semibrevis caudata changes value with the mensuration. Under ${SIGN_TEXT[id]}, what is it worth?`, `${val} minims`, opts.filter(o => o[0] !== id).map(o => `${o[1]} minims`),
+    return mc(<>In ars subtilior sources, the French semibrevis caudata changes value with the mensuration. Under {SIGN_TEXT[id]}, what is it worth?</>, `${val} minims`, opts.filter(o => o[0] !== id).map(o => `${o[1]} minims`),
       { tag: 'Ars subtilior', explanation: <>Stoessel's tables (The Captive Scribe) show an inverse relationship: [3,3] 4½, [3,2] 3, [2,3] 2, [2,2] 1⅓ minims. It is a rare shape, and its meaning can vary by source.</> })
   },
 ]
