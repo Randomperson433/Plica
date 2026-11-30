@@ -1,0 +1,24 @@
+title: Il m'est avis
+composer: Guillaume de Machaut
+genre: Ballade (B22)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), ff. 464v–465r
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f950.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III): cantus bars 1–12, tenor bars 1–18.
+mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C4
+image: /sources/il-mest-avis-cantus.jpg
+# the crossed strokes just after the opening dotted brevis are left out:
+# Schrade has nothing there, and the bars only add up without them
+notes: C4Br. D4M m C4Br D4M m C4Br D4M C4Sb B3M A3M B3M G3Sb. D4Sb C4M C4M B3M A3M B3M G3M A3M F3Sb F3M E3Sb D3M F3Br F3Sb sb sb E4M D4Sb C4M D4Sb sb D4M E4M D4M E4M C4Sb C4M C4M B3M A3M
+then: G3Sb G3Sb m A3M
+
+[excerpt]
+voice: Tenor
+clef: C5
+image: /sources/il-mest-avis-tenor.jpg
+notes: [F3Br~ C3Br F3Br] F#3 [E3Sb F3Sb G3Br~ D3Br] [A3Sb G3Sb~ F3Br.] m C4M D4M B3M C4M A3M B3L [C4Br B3Br A3Br G3Br~ C3Br.] sb G3Br A3Sb G3Br
+level: Expert
