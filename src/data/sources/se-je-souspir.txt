@@ -1,0 +1,28 @@
+title: Se je souspir parfondement
+composer: Guillaume de Machaut
+genre: Virelai (V30)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), ff. 492r–v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f1005.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III): cantus bars 1–10, the whole tenor.
+mensuration: C        # tempus imperfectum, prolatio minor (2/4 at 1:4)
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C4
+image: /sources/se-je-souspir-cantus.jpg
+# the crossed strokes before the B in bar 3 are its natural (a "square b")
+# the tall "b" at the start of bar 8 is the flat for the B two notes later
+notes: sb m E3M F3Sb G3Sb A3Sb Bn3 B3M C4M D4M C4M B3M A3M G3Sb sb E4M D4M E4M C4M B3Sb C4Sb Bb3 F3M B3M A3M B3M G3Sb m D3M E3Sb
+then: D3Sb C3Br
+level: Medium
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/se-je-souspir-tenor.jpg
+# The whole tenor is on this staff. The stroke after bar 17 ends the first
+# section; the two longae near the end are the open and closed endings
+# (Schrade fits each into one bar before the repeat sign and the final barline).
+# Bars 20–21 are syncopated: the C semibrevis straddles the barline.
+notes: br m C4Sb B3M A3M G3M A3M F3M [G3Sb~ D3Sb] m E3Sb C3M D3Br [G3Sb~ C3Sb] A3M G3Sb F3M [E3Sb A3Sb] m G3Sb F3M [E3Br~ C3Br] m C4Sb A3M B3M A3M B3M G3M [F3Sb G3Sb] m A3Sb G3M F3Br F3L B3M D4Sb C4Sb B3Sb A3M [G3Br~ C3Br.] G3Sb A3M G3Sb F3M E3L A3M G3Sb E3M F3L
