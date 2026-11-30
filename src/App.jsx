@@ -5,6 +5,7 @@ import Ligatures from './Ligatures'
 import Mensuration from './Mensuration'
 import Perfection from './Perfection'
 import Coloration from './Coloration'
+import Proportions from './Proportions'
 import Guide from './Guide'
 import Sources from './Sources'
 
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/mensuration" element={<Mensuration />} />
           <Route path="/perfection" element={<Perfection />} />
           <Route path="/coloration" element={<Coloration />} />
+          <Route path="/proportions" element={<Proportions />} />
           <Route path="/guide/:topic" element={<Guide />} />
           <Route path="/sources" element={<Sources />} />
           {/* old paths */}

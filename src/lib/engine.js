@@ -18,16 +18,16 @@
 // Anything the rules don't settle cleanly is rejected, so the games only
 // ever ask questions with one defensible answer.
 
-export const TPM = 6
-export const RANK = { L: 0, B: 1, S: 2, M: 3 }
+export const TPM = 36
+export const RANK = { X: -1, L: 0, B: 1, S: 2, M: 3 }
 const KIND_AT = ['L', 'B', 'S', 'M']
-export const NAME = { L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima' }
-export const PLURAL = { L: 'longae', B: 'breves', S: 'semibreves', M: 'minimae' }
+export const NAME = { X: 'maxima', L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima' }
+export const PLURAL = { X: 'maximae', L: 'longae', B: 'breves', S: 'semibreves', M: 'minimae' }
 export const ABBR = { L: 'L', B: 'B', S: 'S', M: 'M' }
 
 export function baseTicks(kind, mens) {
   const M = TPM, S = mens.p * M, B = mens.t * S, L = (mens.m || 2) * B
-  return { L, B, S, M }[kind]
+  return { X: 2 * L, L, B, S, M }[kind] // maximodus is always imperfect here
 }
 
 // Is the note's own level of division ternary?
@@ -72,7 +72,7 @@ export function parse(tokens, mens, opts = {}) {
   const dotUsed = tokens.map(t => !t.dot)
   if (opts.relaxed) {
     tokens.forEach((t, i) => {
-      if (!t.dot || t.rest || t.col || isPerfectLevel(t.k, mens) || t.k === 'L' || t.k === 'B') return
+      if (!t.dot || t.rest || t.col || isPerfectLevel(t.k, mens) || t.k === 'L' || t.k === 'X') return
       for (let j = i + 1; j < n; j++) {
         const u = tokens[j]
         if (u.rest || u.dot || RANK[u.k] < RANK[t.k]) break
@@ -100,7 +100,9 @@ export function parse(tokens, mens, opts = {}) {
 
     const isLargeNote = i => i >= 0 && i < n && RANK[tokens[i].k] === R && !tokens[i].rest && !tokens[i].col
     const isBiggerNote = i => i >= 0 && i < n && RANK[tokens[i].k] < R && !tokens[i].rest
-    const canImp = i => (isLargeNote(i) || (opts.partial && isBiggerNote(i) && !tokens[i].col)) && st[i].imp === 0
+    // a maxima holds two longae, so at the modus level each side can take one away
+    const maxImp = i => (tokens[i].k === 'X' && R === 0 ? 2 : 1)
+    const canImp = i => (isLargeNote(i) || (opts.partial && isBiggerNote(i) && !tokens[i].col)) && st[i].imp < maxImp(i)
     const part = i => (RANK[tokens[i].k] < R ? ` (in part: one of its ${PLURAL[large]})` : '')
     const impX = i => {
       if (!canImp(i)) return false
@@ -124,7 +126,7 @@ export function parse(tokens, mens, opts = {}) {
       // group the notes between X and Y into units of the smaller value
       const items = []
       let cur = [], acc = 0, dotAt = null
-      if (X && X.dot && !dotUsed[xi] && RANK[X.k] === R) { dotAt = 0; dotUsed[xi] = true }
+      if (X && X.dot && !dotUsed[xi] && (RANK[X.k] === R || (X.k === 'X' && R === 0))) { dotAt = 0; dotUsed[xi] = true }
       for (let i = xi + 1; i < yi; i++) {
         const before = acc % unit
         if (before + st[i].val > unit && !opts.relaxed) { const f_ = fail('a value straddles the grouping (syncopation)', i); if (f_) return f_; continue span }
@@ -145,11 +147,11 @@ export function parse(tokens, mens, opts = {}) {
 
       const single = item => item.length === 1 && tokens[item[0]].k === small &&
         !tokens[item[0]].rest && !tokens[item[0]].col && st[item[0]].val === unit && !st[item[0]].alt
-      const canAlterBefore = Y && RANK[Y.k] === R && !Y.col
+      const canAlterBefore = Y && !Y.col && (RANK[Y.k] === R || (opts.partial && RANK[Y.k] < R)) // real sources: also before a larger note
       const alter = item => {
         const i = item[0]
         st[i].val *= 2; st[i].alt = true
-        st[i].why.push(`altered: the second of two ${PLURAL[small]} before a ${Y.rest ? NAME[large] + ' rest' : NAME[large]}`)
+        st[i].why.push(`altered: the second of two ${PLURAL[small]} before a ${NAME[Y.k]}${Y.rest ? " rest" : ""}`)
       }
 
       // colored large notes: a run of three makes two perfections;
@@ -189,17 +191,36 @@ export function parse(tokens, mens, opts = {}) {
         const r = u % 3
         if (u >= 4 && r === 0 && !opts.relaxed) { const f_ = fail('ambiguous: a multiple of three between large notes', xi); if (f_) return f_; continue span }
         if (r === 1) {
+          // partial imperfection of a larger note before is a last resort:
+          // imperfect the next note a parte ante if it can be
+          if (opts.partial && isBiggerNote(xi) && isLargeNote(yi) && canImp(yi)) { impY(yi); continue }
           if (!impX(xi)) {
             if (isBiggerNote(xi) && !opts.partial) { const f_ = fail('would need partial imperfection', xi); if (f_) return f_; continue span }
             if (xi >= 0 && !tokens[xi].rest && !tokens[xi].col && st[xi].imp === 0) { const f_ = fail('cannot imperfect', xi); if (f_) return f_; continue span }
             if (!fallbackY()) { const f_ = fail('nothing to imperfect', xi); if (f_) return f_; continue span }
           }
         } else if (r === 2) {
+          // before a larger note (a longa after semibreves under O), imperfecting
+          // it would be partial imperfection; real sources alter the last
+          // semibrevis instead (Machaut, Esperance: B m M S S S S L)
+          if (opts.partial && u >= 5 && isBiggerNote(yi) && Y && !Y.rest && !Y.col && single(items[u - 1])) { alter(items[u - 1]); continue }
           if (!(canImp(xi) && canImp(yi))) { const f_ = fail('cannot imperfect on both sides', xi); if (f_) return f_; continue span }
           impX(xi); impY(yi)
         }
       } else {
         const aU = dotAt, bU = u - dotAt
+        // a dot of division just before the larger note (real sources): the
+        // larger note after it stays perfect, so the group is read from the
+        // front: imperfect the note before if needed, alter the last unit
+        // (Solage, Tres gentil cuer: S C | A B C | D C(altered) · S)
+        if (opts.relaxed && aU === u && u >= 2 && !(X && X.col)) {
+          const r0 = u % 3
+          const lastSingle = single(items[u - 1]) && canAlterBefore
+          if (r0 === 1) { if (!impX(xi)) { const f_ = fail('dot of division with nothing to imperfect', xi); if (f_) return f_; continue span } }
+          else if (r0 === 2) { if (lastSingle) alter(items[u - 1]); else { const f_ = fail('two units before a dot with nothing to alter', xi); if (f_) return f_; continue span } }
+          else if (u >= 6 && lastSingle && impX(xi)) alter(items[u - 1])
+          continue
+        }
         if (aU > 1) { const f_ = fail('unsupported dot placement', xi); if (f_) return f_; continue span }
         if (aU === 1 && !(X && X.col) && !impX(xi)) { const f_ = fail('dot of division with nothing to imperfect', xi); if (f_) return f_; continue span }
         const rb = bU % 3

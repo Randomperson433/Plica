@@ -11,7 +11,7 @@
 import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
 import { computeAnswer } from './ligature.js'
 
-const VAL = { L: 'L', Br: 'B', Sb: 'S', M: 'M', l: 'L', br: 'B', sb: 'S', m: 'M' }
+const VAL = { Mx: 'X', L: 'L', Br: 'B', Sb: 'S', M: 'M', l: 'L', br: 'B', sb: 'S', m: 'M' }
 const LETTERS = 'cdefgab'
 
 export function mensFromCode(code, modus) {
@@ -51,7 +51,6 @@ function parseNotes(str, clef) {
     if (!m) throw new Error(`can't read "${raw}"`)
     const [, letter, acc, oct, val, dot, col, obl] = m
     const t = { k: VAL[val] }
-    if (!t.k) throw new Error(`"${raw}": maxima isn't supported yet`)
     if (val[0] === val[0].toLowerCase() && val !== 'Mx') {
       if (letter) throw new Error(`"${raw}": rests take no pitch (use lower case only)`)
       t.rest = true

@@ -35,6 +35,13 @@ function Icon({ kind }) {
       drawToken(ctx, { k: 'M', y: 4 }, 82, 2 * SP, 'black')
       drawToken(ctx, { k: 'M', y: 5 }, 108, 2 * SP, 'black')
       drawToken(ctx, { k: 'S', y: 6 }, 132, 2 * SP, 'black')
+    } else if (kind === 'proportions') {
+      drawSign(ctx, era === 'white' ? 'C' : 'C', 4, 2.6 * SP)
+      drawToken(ctx, { k: 'S', y: 4 }, 40, 1.6 * SP, era)
+      drawSign(ctx, era === 'white' ? '3/2' : 'D', 62, 2 * SP)
+      drawToken(ctx, { k: 'S', y: 3 }, 92, 1.6 * SP, era)
+      drawToken(ctx, { k: 'S', y: 5 }, 112, 1.6 * SP, era)
+      drawToken(ctx, { k: 'S', y: 4 }, 132, 1.6 * SP, era)
     } else if (kind === 'coloration') {
       drawToken(ctx, { k: 'B', y: 4 }, 16, 3 * SP, era)
       drawToken(ctx, { k: 'B', y: 3, col: true }, 58, 3 * SP, era)
@@ -48,11 +55,13 @@ const GAMES = [
   { id: 'ligatures', title: 'Ligatures', accent: '#8a6d1f', path: '/ligatures',
     desc: { black: 'Read the value of each note in a ligature from its shape: propriety, perfection, oblique forms.', white: 'The same rules in void ligatures, from binariae to long c.o.p. forms.' } },
   { id: 'mensuration', title: 'Mensuration', accent: '#2d5f6e', path: '/mensuration',
-    desc: { black: 'The four mensurations, modus, Italian divisiones, and guessing the mensuration from the notes.', white: 'The four signs, diminution, proportions and modus cum tempore.' } },
+    desc: { black: 'The four mensurations, modus, Italian divisiones, and guessing the mensuration from the notes.', white: 'The four signs, diminution and modus cum tempore.' } },
   { id: 'perfection', title: 'Imperfection & Alteration', accent: '#3f4f8a', path: '/perfection',
     desc: { black: 'Work out what each note is really worth, then drag in its modern value.', white: 'Work out what each note is really worth under O, C· and ⊙, then drag in its modern value.' } },
   { id: 'coloration', title: 'Coloration', accent: '#9b2c2c', path: '/coloration',
     desc: { black: 'Red notes: imperfection on perfect values, three-for-two on imperfect ones, and Vitry’s other uses.', white: 'Blackened notes: hemiola, triplets, minor color and the look-alikes.' } },
+  { id: 'proportions', title: 'Proportions', accent: '#5c3d7a', path: '/proportions',
+    desc: { black: 'Void red at 4:3, Ↄ, flagged minims and the minim test, from Senleches to Old Hall.', white: 'Dupla, tripla, sesquialtera, sesquitertia: what they are called, how they add up, and how to transcribe them.' } },
   { id: 'sources', title: 'From the sources', accent: '#5b4a2e', path: '/sources', noGuide: true,
     desc: { black: 'Real staves from real manuscripts, starting with Machaut’s Dous viaire gracieus. Read the facsimile and write out the rhythm.', white: 'Real staves from real manuscripts, starting with Machaut’s Dous viaire gracieus. Read the facsimile and write out the rhythm.' } },
 ]
@@ -69,7 +78,7 @@ export default function Home() {
       </header>
       <div className="home-grid">
         {GAMES.map(g => (
-          <div key={g.id} className={`home-card${g.id === 'sources' ? ' home-wide' : ''}`} style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
+          <div key={g.id} className="home-card" style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
             role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(g.path) }}>
             <div className="home-icon-wrap"><Icon kind={g.id} /></div>
             <div className="home-card-body">

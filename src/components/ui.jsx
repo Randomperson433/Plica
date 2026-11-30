@@ -14,7 +14,9 @@ export function Glyph({ t, era, staff }) {
 }
 
 // ─── A staff of tokens, optionally with answer slots underneath ──────────────
-export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps, lines = 5 }) {
+// inserts: { [index]: [columns] } drawn just before token `index` (e.g. a
+// proportion sign in the middle of a passage)
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps, inserts, lines = 5 }) {
   const { era: ctxEra } = useEra()
   const era = eraProp || ctxEra
   const cols = []
@@ -29,6 +31,7 @@ export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue,
     if (t.lig === 'end' && cur) { const top = Math.min(yOf(-1.4), yOf(cur.min) - SP * 1.25); cur.idx.forEach(k => { ligTop[k] = top }); cur = null }
   })
   tokens.forEach((t, i) => {
+    if (inserts && inserts[i]) inserts[i].forEach((c, j) => cols.push({ t: c, key: `i${i}_${j}`, idx: -1 }))
     cols.push({ t, key: 't' + i, idx: i, lig: t.lig, top: ligTop[i] })
     const inLig = t.lig === 'start' || t.lig === 'mid'
     if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1, lig: inLig ? 'mid' : null, top: ligTop[i] })
@@ -305,6 +308,7 @@ export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
           onDropValue={place}
           onSlotClick={onSlotClick}
           bars={checked ? q.bars : null}
+          inserts={q.inserts}
           era={q.era}
           lines={q.lines}
           locked={q.tokens.map((_, k) => isLocked(k))}

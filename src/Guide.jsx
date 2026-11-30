@@ -3,7 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom'
 import { Shell, Passage, Callout } from './components/ui'
 import { useEra, ERA_LABEL } from './lib/era'
 import { renderLigatures } from './lib/ligature'
-import { parse, MENS } from './lib/engine'
+import { parse, MENS, TPM } from './lib/engine'
 import { ModernValue } from './lib/modern'
 import { Rich, rich } from './components/sign'
 import './guide.css'
@@ -140,12 +140,12 @@ function MensurationGuide() {
             <tbody>
               <tr><td>2</td><td>dupla</td><td>each value lasts ½</td></tr>
               <tr><td>3/2</td><td>sesquialtera</td><td>three in the time of two (each value ⅔)</td></tr>
-              <tr><td>3</td><td>sesquialtera early in the century, tripla later</td><td>⅔ or ⅓</td></tr>
+              <tr><td>3</td><td>a lone numeral: sesquialtera or tripla, depending on the piece</td><td>⅔ or ⅓</td></tr>
               <tr><td>4/3</td><td>sesquitertia</td><td>four in the time of three</td></tr>
               <tr><td>2/3, 1/2</td><td>reversed</td><td>cancel the proportion before</td></tr>
             </tbody>
           </table>
-          <p>A proportion counts from the original value (the <i>integer valor</i>) until it is cancelled by its inverse or by a fresh sign. Unlike the four basic signs, proportions do not keep the minim constant.</p>
+          <p>A proportion is cancelled by its inverse or by a fresh sign. Unlike the four basic signs, proportions do not keep the minim constant. For Tinctoris, two proportions in a row multiply; earlier, each counted from the original value (the <i>integer valor</i>). The <Link to="/guide/proportions">Proportions guide</Link> has the details.</p>
           <h3>Modus and augmentation</h3>
           <p>Modus is usually shown by long rests at the start of a voice. Some composers (Du Fay in his propers, often Busnoys) write O2 or C2 as <i>modus cum tempore</i>: the circle or semicircle gives the modus, the numeral the tempus, with diminution. After about 1480, ⊙ or C· sounding against other signs usually means augmentation, typically for a cantus firmus.</p>
           <Callout kind="warn">O3 and C3 are genuinely ambiguous: Tinctoris complained that some sang Ockeghem's O3 as tripla and others as sesquialtera. The games leave them out of scored questions.</Callout>
@@ -271,11 +271,137 @@ function ColorationGuide() {
   )
 }
 
+
+// ─── Proportions ─────────────────────────────────────────────────────────────
+// A passage with fixed values (in minims) and optional signs in the middle
+function PropFig({ tokens, sign, inserts, vals, caption }) {
+  const labels = vals.map((v, k) => <ModernValue key={k} ticks={v * TPM} rest={tokens[k].rest} />)
+  return (
+    <figure className="gfig">
+      <Passage tokens={tokens} prefix={sign ? [CLEF, { type: 'sign', sign }] : [CLEF]} inserts={inserts} labels={labels} />
+      {caption && <figcaption>{rich(caption)}</figcaption>}
+    </figure>
+  )
+}
+const S3 = { 3: [{ type: 'sign', sign: '3/2' }] }
+
+function ProportionsGuide() {
+  const { era } = useEra()
+  if (era === 'black') return <ProportionsBlack />
+  return (
+    <Rich>
+      <p className="glede">A proportion puts one number of notes in the time of another number of notes of the same kind. Under 3/2, three semibreves take the time of two; under 2/1, two take the time of one. Every value in the passage is scaled the same way, against its normal length under the governing sign, the <i>integer valor</i>.</p>
+      <p>The rules below follow Johannes Tinctoris’s <i>Proportionale musices</i> (c. 1472–73), the fullest fifteenth-century account. Music before him, and much later practice, did not follow all of them; the differences are marked as they come up.</p>
+
+      <h2>Reading the numbers</h2>
+      <p>The top number counts the notes now, the bottom number the notes they replace. Each note therefore lasts bottom ÷ top of its integer value: ⅔ under 3/2, ½ under 2/1, ¾ under 4/3. With the smaller number on top the music slows down (a <i>sub-</i> proportion), and that is mostly used to cancel the one before.</p>
+      <PropFig sign="C" tokens={[T('S', 4), T('S', 5), T('B', 4), T('S', 5), T('S', 6), T('S', 5), T('S', 4), T('S', 3), T('S', 4)]} inserts={S3}
+        vals={[2, 2, 4, 4 / 3, 4 / 3, 4 / 3, 4 / 3, 4 / 3, 4 / 3]} caption="C, then 3/2: six semibreves in the time of four, triplet quarters at 1:4." />
+      <p>Tinctoris wants both numbers written. A lone 3 could relate to 1, 2, 4 or 5, and he complains that “almost all” composers wrote one anyway; Gaffurius (1496) repeats the complaint. So in sources a plain 3 may mean tripla or sesquialtera, and a plain 2 usually means dupla.</p>
+
+      <h2>Names</h2>
+      <p>Proportions of inequality come in five families. Each has a <i>sub-</i> form with the numbers reversed (subdupla 1/2, subsesquialtera 2/3).</p>
+      <table className="gtable">
+        <thead><tr><th>Genus</th><th>Shape</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>multiplex</td><td>n to 1</td><td>dupla 2/1, tripla 3/1, quadrupla 4/1</td></tr>
+          <tr><td>superparticular</td><td>one part more</td><td>sesquialtera 3/2, sesquitertia 4/3, sesquioctava 9/8</td></tr>
+          <tr><td>superpartient</td><td>several parts more</td><td>superbipartiens tertias 5/3, supertripartiens quartas 7/4</td></tr>
+          <tr><td>multiplex superparticular</td><td>multiple plus one part</td><td>dupla sesquialtera 5/2, dupla sesquiquarta 9/4</td></tr>
+          <tr><td>multiplex superpartient</td><td>multiple plus several parts</td><td>dupla superbipartiens tertias 8/3</td></tr>
+        </tbody>
+      </table>
+      <p>In practice you meet dupla, tripla, sesquialtera and sesquitertia, with their inverses as cancellations. Tinctoris also ties the ratios to consonances: dupla is the octave, sesquialtera the fifth, sesquitertia the fourth, sesquioctava the whole tone.</p>
+
+      <h2>A proportion does not change the mensuration</h2>
+      <p>Tinctoris is firm that notes under a proportion are still counted “according to their perfection or imperfection by the … sign under which they stand.” Under C followed by 3/2 the breves stay imperfect, even though sesquialtera is a ternary ratio. If a composer wants perfect breves he should write O 3/2.</p>
+      <PropFig sign="O" tokens={[T('B', 4), T('B', 5), T('S', 4), T('S', 3), T('S', 4)]} inserts={{ 2: [{ type: 'sign', sign: '3/2' }] }}
+        vals={[6, 4, 4 / 3, 4 / 3, 4 / 3]} caption="O, then 3/2: the brevis is still perfect (three semibreves), but each semibrevis now lasts ⅔." />
+      <Callout kind="warn">Practice drifted away from this. Later composers wrote C3 or a plain 3 and expected ternary groups; some sixteenth-century writers say 3/2 “does not confer perfection on any note.” Editors usually transcribe such sections in perfect breves.</Callout>
+
+      <h2>Like with like</h2>
+      <p>A proportion compares notes of the same kind and the same value. Three breves of C against two breves of O is no proportion at all: six semibreves against six. Three breves of O against two of C is 9 against 4, <i>dupla sesquiquarta</i>. Tinctoris uses this to correct Du Fay, whose O3 in the Qui cum patre of the Missa S. Antonii should, he says, have been 9/4.</p>
+
+      <h2>Two proportions in a row</h2>
+      <p>For Tinctoris a new proportion relates to the one before it in the same voice, so the ratios multiply. 3/2 then 2/1 gives 3/1: each semibrevis now lasts a third of its integer value. To return, write the inverse of the running total (here 1/3), or restate the original sign.</p>
+      <table className="gtable">
+        <thead><tr><th>Signs</th><th>Tinctoris (cumulative)</th><th>Before Tinctoris (each from integer valor)</th></tr></thead>
+        <tbody>
+          <tr><td>3/2, then 2/3</td><td>3/2 × 2/3 = 1: back to integer valor</td><td>2/3 against integer valor: slower than the start</td></tr>
+          <tr><td>3/2, then 2/1</td><td>3/1, tripla</td><td>2/1, dupla</td></tr>
+          <tr><td>4/3, then 2/1</td><td>8/3, dupla superbipartiens tertias</td><td>2/1</td></tr>
+        </tbody>
+      </table>
+      <p>Busse Berger argues, and Wegman accepts, that cumulative proportions were Tinctoris’s own innovation: before him, proportions behaved like mensuration signs, each counted from the integer valor. Apel still finds later pieces where a sign refers back to the integer valor. So for music before about 1470, read each sign against the start.</p>
+      <p>Hard ratios were often reached in steps. The English theorist Dygon describes these <i>inductiones</i>, and Ovenden shows Old Hall composers doing the same: 9/8 as 3/4 then 3/2, 9/4 as 3/2 then 3/2.</p>
+
+      <h2>Blackening as a proportion</h2>
+      <p>Tinctoris counts coloration as a proportion. He mocks singers who distinguish <i>emiolia</i> (by blackening) from sesquialtera: “one and the same proportion, though of different name.” For blackened minims he gives a working rule: two black minims in the time of one are dupla, three in the time of two are sesquialtera, unless the context shows they are just syncopated.</p>
+      <PropFig sign="C" tokens={[T('S', 4), T('M', 5), { k: 'M', y: 4, col: true }, { k: 'M', y: 3, col: true }, T('S', 4), { k: 'M', y: 5, col: true }, { k: 'M', y: 4, col: true }, { k: 'M', y: 3, col: true }]}
+        vals={[2, 1, 1 / 2, 1 / 2, 2, 2 / 3, 2 / 3, 2 / 3]} caption="Under C: a pair of black minims is dupla (½ each); three are sesquialtera (⅔ each)." />
+      <p>He insists the pair are not semiminims, even though they sound the same. The <Link to="/guide/coloration">Coloration guide</Link> covers the rest.</p>
+
+      <h2>Cut signs and O3</h2>
+      <p>Two families of signs sit on the border between mensuration and proportion, and here the authorities disagree. For Tinctoris the stroke in ¢ makes the measure faster (<i>acceleratio mensurae</i>) and is not strictly a proportion; he tolerates ¢ for dupla because singing “ad medium” comes out the same. Gaffurius treats it as dupla in effect. Scheerer (2026) argues that <i>acceleratio mensurae</i> as a concept is a modern reading with little support in the sources.</p>
+      <p>O3 and C3 are worse. Busse Berger reads many of them (and O2, C2) as modus cum tempore with implied diminution; Wegman reads Tinctoris as taking Ockeghem’s O3 in L’autre d’antan as a tempus-proportion that only quickens the music. Nobody has settled it, so the games keep these signs out of scored questions.</p>
+
+      <h2>Proportions between voices</h2>
+      <p>Tinctoris prefers proportion signs to relate to the main voice, usually the tenor. In a mensuration canon the same written line is sung under different signs at once: Josquin’s Agnus Dei II of the Missa L’homme armé super voces musicales draws three voices from one, at speeds of 3:1:2, and Ockeghem’s Missa prolationum is built entirely this way. A cantus firmus in C· against O in the other voices is augmentation, which Tinctoris says should be labelled as a canon, as Du Fay does with “Crescit in duplo” in Se la face ay pale.</p>
+
+      <h2>Transcribing</h2>
+      <p>The games keep one reduction throughout, 1:4 (minima = eighth note), so you can see the ratio in the modern values. Editions often change the reduction or the time signature instead; Stoessel criticises Apel and Greene for silently halving values again in diminished passages.</p>
+      <table className="gtable">
+        <thead><tr><th>Proportion</th><th>Semibrevis at 1:4</th><th>Minima at 1:4</th></tr></thead>
+        <tbody>
+          <tr><td>integer valor (C)</td><td>quarter</td><td>eighth</td></tr>
+          <tr><td>2/1 dupla</td><td>eighth</td><td>sixteenth</td></tr>
+          <tr><td>3/1 tripla</td><td>triplet eighth</td><td>triplet sixteenth</td></tr>
+          <tr><td>3/2 sesquialtera</td><td>triplet quarter</td><td>triplet eighth</td></tr>
+          <tr><td>4/3 sesquitertia</td><td>dotted eighth (four in the time of three)</td><td>dotted sixteenth</td></tr>
+        </tbody>
+      </table>
+      <p className="gcap">Sources: Tinctoris, Proportionale musices; Gaffurius, Practica musicae IV; Busse Berger, Mensuration and Proportion Signs (1993); Wegman, “What is acceleratio mensurae?” (1992); DeFord, Tactus, Mensuration and Rhythm (2015); Apel, The Notation of Polyphonic Music; Ovenden, Music Theory Online 29.4 (2023).</p>
+    </Rich>
+  )
+}
+
+function ProportionsBlack() {
+  const V = (y, extra = {}) => ({ k: 'M', y, col: true, void: true, ...extra })
+  return (
+    <Rich>
+      <p className="glede">Late-fourteenth-century composers wrote proportions mostly with colors and note shapes, and only gradually with signs. Their meanings were not a fixed system: the same color or sign can mean different ratios in different pieces, even in one manuscript.</p>
+
+      <h2>The minim test</h2>
+      <p>The first question is whether the minim changes length. If it doesn’t, a red or void note is a change of mensuration: Machaut’s red breves under O are simply imperfect, and Grimace’s red does the same. If the minim does change, it is a proportion. Bent and Ovenden (on Old Hall) and Hufnagel (on the ars subtilior) all draw the line there.</p>
+
+      <h2>Void red at 4:3</h2>
+      <p>In Senleches and others, void red often means sesquitertia at the minim: four void red minims in the time of three black ones, so each lasts ¾ of a minim. In C· four of them fill a perfect semibreve.</p>
+      <PropFig sign="C." tokens={[T('S', 4), V(5), V(4), V(3), V(4), T('B', 5)]} vals={[3, 3 / 4, 3 / 4, 3 / 4, 3 / 4, 6]} caption="Under C·: four void red minims fill one perfect semibrevis. At 1:4 each is a dotted sixteenth." />
+      <p>Shapes combine by multiplication. A flag or virgula on a void red minim adds a further 3:2, so 4/3 × 3/2 = 2/1: a semiminim’s worth. In the Modena copy of Senleches’s En attendant esperance, two void red minims and three flagged ones fill a perfect semibrevis: 2 × ¾ + 3 × ½ = 3. The Chantilly copy has a later erasure that breaks the sum, and Stoessel calls that source “extremely corrupted.”</p>
+      <PropFig sign="C." tokens={[V(4), V(5), V(4, { flag: true }), V(3, { flag: true }), V(4, { flag: true }), T('S', 5)]} vals={[3 / 4, 3 / 4, 1 / 2, 1 / 2, 1 / 2, 3]} caption="Two void red minims and three flagged ones: one perfect semibrevis." />
+      <Callout kind="warn">Void red does not always mean 4:3. In Old Hall it is dupla in a piece by Pycard and dupla sesquiquarta (9:4) in a Credo by Power. Always look for what the piece itself establishes.</Callout>
+
+      <h2>Signs</h2>
+      <p>Hufnagel’s survey of the ars subtilior manuscripts finds Ↄ (a reversed C) the most common proportion sign, usually for 4:3; Prosdocimus and Ugolino report the same use. Stacked numerals 3/2 always mean sesquialtera. A lone 2 can be dupla or subsesquialtera, and a lone 3 tripla or sesquialtera. Even that is not safe: in one Ciconia song (Stone) a 3 produces 4:3 at the minim.</p>
+      <PropFig sign="C" tokens={[T('S', 4), T('S', 5), T('S', 4), T('S', 3), T('S', 4), T('S', 5)]} inserts={{ 2: [{ type: 'sign', sign: 'D' }] }} vals={[2, 2, 3 / 2, 3 / 2, 3 / 2, 3 / 2]} caption="C, then Ↄ as 4:3: four semibreves in the time of three." />
+      <p>By the 1470s Tinctoris dismisses Ↄ for sesquitertia as “frivolous,” a sign that the old practice was still around.</p>
+
+      <h2>Special shapes</h2>
+      <p>The dragma (a note with stems both up and down) has no fixed value: Apel finds 1½ minims in Anthonello, ⁴⁄₉ in Philipoctus’s Par les bons Gedeons, ⅔ in his Il n’est nulz homs. The <i>Tractatus figurarum</i> proposed a system of shapes for setting one mensuration against another, but only one surviving piece uses exactly its shapes.</p>
+
+      <h2>Counting</h2>
+      <p>There is no Tinctorian cumulative rule here. Work out every value against the plain black notes of the governing mensuration. Compound shapes multiply inside one note, and colors are reckoned against black: Power’s blue notes in Old Hall are 9:4 against black, prepared by red at 3:2. Old Hall composers reached any ratio harder than 4:3 in steps (Ovenden): Byttering gets to 9:8 through 3:4 and then 3:2.</p>
+      <p className="gcap">Sources: Stoessel, The Captive Scribe (2002) and Acta Musicologica 71 (1999); Hufnagel, Proportion Signs in the Manuscripts of the So-called Ars subtilior (Hamburg, 2023); Ovenden, Music Theory Online 29.4 (2023); Bent on Old Hall; Apel, French Secular Music of the Late Fourteenth Century (1950); Stone (2001).</p>
+    </Rich>
+  )
+}
+
 const GUIDES = {
   ligatures: { title: 'Ligatures', accent: '#8a6d1f', game: '/ligatures', C: LigaturesGuide },
   mensuration: { title: 'Mensuration', accent: '#2d5f6e', game: '/mensuration', C: MensurationGuide },
   perfection: { title: 'Imperfection & Alteration', accent: '#3f4f8a', game: '/perfection', C: PerfectionGuide },
   coloration: { title: 'Coloration', accent: '#9b2c2c', game: '/coloration', C: ColorationGuide },
+  proportions: { title: 'Proportions', accent: '#5c3d7a', game: '/proportions', C: ProportionsGuide },
 }
 
 export default function Guide() {

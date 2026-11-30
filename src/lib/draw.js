@@ -21,7 +21,7 @@ export function glyphWidth(t) {
   if (t.type === 'bar') return 1.2 * SP
   if (t.type === 'key') return (0.9 * t.marks.length + 0.6) * SP
   if (t.type === 'gap') return t.w ?? 1.4 * SP
-  let w = t.rest ? 1.2 * SP : t.k === 'L' ? 2 * SP : t.k === 'B' ? 1.8 * SP : 1.5 * SP
+  let w = t.rest ? 1.2 * SP : t.k === 'X' ? 2.8 * SP : t.k === 'L' ? 2 * SP : t.k === 'B' ? 1.8 * SP : 1.5 * SP
   if (t.dot) w += 0.7 * SP
   if (t.acc) w += 1 * SP
   if (t.preAcc) w += 1 * SP
@@ -74,8 +74,10 @@ export function drawStaff(ctx, x0, x1, lines = 5) {
 
 // era: 'black' | 'white'. In black notation notes are full; colored = red.
 // In white notation notes are void; colored = full black.
+// A token may also be `void` (hollow) in black notation, as in the
+// late-14th-century void red and void black notes.
 export function noteStyle(t, era) {
-  if (era === 'black') return { fill: true, color: t.col ? RED : INK }
+  if (era === 'black') return { fill: !t.void, color: t.col ? RED : INK }
   return { fill: !!t.col, color: INK }
 }
 
@@ -153,15 +155,20 @@ export function drawToken(ctx, t, x, w, era) {
   } else {
     const cy = yOf(t.y ?? 4)
     const h = SP * 0.98
-    if (t.k === 'L' || t.k === 'B') {
-      const bw = SP * 0.98
+    if (t.k === 'X' || t.k === 'L' || t.k === 'B') {
+      const bw = t.k === 'X' ? SP * 2 : SP * 0.98
       body(ctx, 'rect', cx, cy, bw, h, fill, color)
-      if (t.k === 'L') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
+      if (t.k === 'L' || t.k === 'X') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
     } else {
       const dw = SP * 0.95
       body(ctx, 'diamond', cx, cy, dw, h * 1.05, fill, color)
       if (t.k === 'M') {
-        line(ctx, cx, cy - h / 2, cx, cy - h / 2 - SP * 2.3, 1.4, color)
+        const top = cy - h / 2 - SP * 2.3
+        line(ctx, cx, cy - h / 2, cx, top, 1.4, color)
+        if (t.flag) { // a flag to the right at the top of the stem (semiminim, or a flagged void minim)
+          ctx.beginPath(); ctx.moveTo(cx, top); ctx.quadraticCurveTo(cx + SP * 0.5, top + SP * 0.15, cx + SP * 0.7, top + SP * 0.75)
+          ctx.lineWidth = 1.5; ctx.strokeStyle = color; ctx.stroke()
+        }
       }
       if (t.caudata) line(ctx, cx, cy + h / 2, cx, cy + h / 2 + SP * 2.3, 1.4, color)
     }
@@ -179,11 +186,12 @@ export function drawSign(ctx, sign, x, w) {
   const cx = x + w / 2, cy = yOf(4)
   const r = SP * 1.05
   ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.6
-  const m = /^([OC]?)(\.?)(\|?)(.*)$/.exec(sign)
+  const m = /^([OCD]?)(\.?)(\|?)(.*)$/.exec(sign) // D = reversed C (Ↄ)
   const [, shape, dot, cut, num] = m
   let sx = shape && num ? cx - SP * 0.6 : cx
   if (shape === 'O') { ctx.beginPath(); ctx.arc(sx, cy, r, 0, Math.PI * 2); ctx.stroke() }
   if (shape === 'C') { ctx.beginPath(); ctx.arc(sx, cy, r, 0.75, Math.PI * 2 - 0.75); ctx.stroke() }
+  if (shape === 'D') { ctx.beginPath(); ctx.arc(sx, cy, r, Math.PI + 0.75, Math.PI - 0.75); ctx.stroke() }
   if (dot) { ctx.beginPath(); ctx.arc(sx, cy, 1.7, 0, Math.PI * 2); ctx.fill() }
   if (cut) line(ctx, sx, cy - r - SP * 0.55, sx, cy + r + SP * 0.55, 1.6, INK)
   if (num) {

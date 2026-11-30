@@ -1,0 +1,25 @@
+title: Esperance qui m'asseure
+composer: Guillaume de Machaut
+genre: Ballade (B13)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 461r
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f943.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against the Measuring Polyphony edition (Karen Desmond, CC BY 3.0).
+mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C2
+image: /sources/esperance-cantus.jpg
+# a faint sharp before the D4 belongs to the C a step later
+notes: D4Sb E4Br C#4 D4Sb C4M B3M C4Sb D4Sb C4M D4M C4M D4M E4Br D4M E4M G4Sb F4M E4Sb D4M E4Br D4M C4M B3Sb C4M B3M B3M A3M A3Sb F4M G4M F4M G4M E4M F4M E4M F4M D4Sb D4Sb sb sb A4Br. B4M A4M A4Sb G4M G4M F4M E4M
+then: G4M m A4M G4M
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/esperance-tenor.jpg
+# scribal flats and sharps stand a little before the notes they belong to.
+# The dot after the second A brevis is very faint here; Measuring Polyphony reads it, and the rhythm needs it.
+notes: [D4Sb C4Sb~ A3Br] Bb3 [G3Sb B3Sb~ A3Br] m G3M A3Sb B3Sb A3Br. m D4M C4M D4M E4Sb C#4 [E4Sb D4Sb~ C4Br] D4Sb Bb3 m G3M B3M A3M B3M G3M F#3 F3Br [G3Sb A3Sb~ G3Br] m G3M F3Sb G3Sb [A3Sb B3Sb A3L] l [B3Sb A3Sb G3L] l F3L [G3Sb A3Sb C4Br]
+then: A3Br G3Br.

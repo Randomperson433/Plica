@@ -1,0 +1,22 @@
+title: Je sui aussi com cils qui est ravis
+composer: Guillaume de Machaut
+genre: Ballade (B20)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 464r
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f949.item
+credit: Image: Source gallica.bnf.fr / BnF. Cantus checked against the Measuring Polyphony edition (Karen Desmond, CC BY 3.0); the tenor is read from the manuscript.
+mensuration: C        # tempus imperfectum, prolatio minor
+checked: no
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: /sources/je-sui-aussi-cantus.jpg
+notes: D4Sb. E4M E4M D4M C4M B3M A3Sb G3M A3M Bb3 B3M A3Sb G3M A3L E4Sb. D4M G4M F4M E4M F4M F4M E4M F4M D4M D4M C4M D4M B3M C#4 C4Br. B3M C4M D4Br br Bb3 A3Br sb B3M A3M G3M A3M B3M A3M F#3 G3M F3M G3M E3M
+then: F3Br sb F3Sb
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/je-sui-aussi-tenor.jpg
+# a small dot after the F long before the long rest is left out: in C it would make no sense
+notes: F#3 [G3L~ F3Br] G3Sb F3M E3M [D3L~ C3Br.] D3Sb [F3Br G3Br A3L] D3L F#3 F3L Bb3 G3M D4Sb C4M E4M D4M C4M B3M A3L [G3L~ F3Br] F#3 G3M F3M G3M D3M F3L l G3M F3M G3M D3M F#3 F3L Bb3 G3M D4Sb C4M [B3Sb A3Sb G3L] l [A3Br B3L] [A3Sb~ G3Sb] F3Sb. G3M [F3Sb D3Sb]

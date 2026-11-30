@@ -1,0 +1,45 @@
+title: Bone pastor Guillerme / Bone pastor qui pastores / Bone pastor
+composer: Guillaume de Machaut
+genre: Motet (M18)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), ff. 431v–432r
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f884.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against the Measuring Polyphony edition (Karen Desmond, CC BY 3.0), which follows MS C.
+mensuration: C.       # tempus imperfectum, prolatio maior
+modus: perfect        # longae are worth three breves; the tenor's maximae are two longae
+checked: yes
+
+[excerpt]
+voice: Triplum
+clef: C1
+image: /sources/bone-pastor-triplum-1.jpg
+notes: C4Br E4Br G4Sb G4Sb A4M G4M A4M G4Sb F4M G4Br
+
+[excerpt]
+voice: Triplum
+clef: C1
+image: /sources/bone-pastor-triplum-2.jpg
+notes: A4Br G4Br F4Sb F4Sb G4Sb G4Sb A4L E4Sb D4M E4Sb G4M F4Sb E4Sb
+then: D4Br br
+
+[excerpt]
+voice: Motetus
+clef: C2
+image: /sources/bone-pastor-motetus-1.jpg
+# the small dot after the second C semibrevis is a dot of division
+notes: G4L E4Br C4Sb B3M C4Sb D4M E4L C4Sb. B3Sb C4M
+
+[excerpt]
+voice: Motetus
+clef: C2
+image: /sources/bone-pastor-motetus-2.jpg
+notes: D4Br D4Sb C4Sb D4M E4Sb D4M E4Sb F4M E4Br A4Sb G4M F4Sb E4M [D4Sb~ C4Sb] B3Br
+then: D4Sb E4M F4Sb D4M
+
+[excerpt]
+voice: Tenor
+clef: C3
+image: /sources/bone-pastor-tenor.jpg
+# a maxima is two longae; with perfect modus each can lose a brevis
+notes: br C4Mx A3Br. br [B3Br A3L] br [G3Br A3L] G3Br F3Mx. br G3Mx F3Br. br
+then: E3Br D3L
+level: Expert

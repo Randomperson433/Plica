@@ -7,12 +7,13 @@ export function tokenName(t, era) {
 
 const ALL = [1, 2, 3, 4, 6, 8, 12].map(m => m * TPM)
 // (5, 9 and 10 minims appear only when a passage needs them)
-const TRIP = [TPM * 2 / 3, TPM * 4 / 3, TPM * 8 / 3]
+// fractional values (triplets, proportions) join the pool when a passage needs them
+const FRAC = [1 / 3, 1 / 2, 2 / 3, 3 / 4, 4 / 3, 3 / 2, 8 / 3].map(m => m * TPM)
 
 // Palette: every value needed, plus a few plausible distractors
 export function paletteFor(answer, tokens, extra = []) {
   const need = new Set(answer.filter((_, k) => !tokens[k].rest))
-  const pool = [...ALL, ...(answer.some(v => v % TPM) ? TRIP : [])]
+  const pool = [...ALL, ...(answer.some(v => v % TPM) ? FRAC : [])]
   const near = pool.filter(v => !need.has(v)).sort((a, b) => {
     const d = x => Math.min(...[...need].map(n => Math.abs(Math.log(x / n))))
     return d(a) - d(b)

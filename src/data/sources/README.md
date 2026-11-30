@@ -32,7 +32,7 @@ level: Medium          # optional; otherwise set from the number of notes
 | Write | Means |
 |---|---|
 | `D4Sb` | semibrevis on D4 (scientific pitch; `Bb3`, `F#4` for accidentals) |
-| `L` `Br` `Sb` `M` | longa, brevis, semibrevis, minima |
+| `Mx` `L` `Br` `Sb` `M` | maxima, longa, brevis, semibrevis, minima |
 | `l` `br` `sb` `m` | the matching rests (no pitch) |
 | `A3Br.` | a dot after the note |
 | `A3Br*` | a colored note (red in black notation, blackened in white) |
