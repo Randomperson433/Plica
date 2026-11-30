@@ -1,0 +1,22 @@
+title: Biauté qui toutes autres pere
+composer: Guillaume de Machaut
+genre: Ballade (B4)
+source: Machaut manuscript (Nic's images; shelfmark and folio to confirm)
+credit: Rhythm checked against Nic's modern transcription (bars 1–12).
+mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: /sources/biaute-qui-cantus.jpg
+# the flat before the second group is written well before the B it belongs to
+notes: D4Sb E4M D4Sb C4M Bb3 E4M D4M C4M B3M A3Sb G3Sb F3M G3M F3M G3M A3Sb sb F3M G3M A3Sb B3M A3M B3M G3M F3Sb A3Br G3Sb sb
+then: G3M A3M B3Sb C4M B3Sb A3M
+
+[excerpt]
+voice: Tenor
+clef: C3
+image: /sources/biaute-qui-tenor.jpg
+# red ligature at the end: five colored breves (Machaut's red hemiola)
+notes: D4L C4Sb B3Br. m A3M D4M C4M D4M B3M A3Sb D4Br E4Sb C#4Br m D4M Eb4 F4M E4M F4M D4M E4Sb E4Br sb [D4Br*~ C4Br* D4Br* E4Br*~ A3Br*]

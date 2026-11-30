@@ -6,6 +6,7 @@ export function tokenName(t, era) {
 }
 
 const ALL = [1, 2, 3, 4, 6, 8, 12].map(m => m * TPM)
+// (5, 9 and 10 minims appear only when a passage needs them)
 const TRIP = [TPM * 2 / 3, TPM * 4 / 3, TPM * 8 / 3]
 
 // Palette: every value needed, plus a few plausible distractors

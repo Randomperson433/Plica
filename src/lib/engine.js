@@ -40,7 +40,12 @@ export function isPerfectLevel(kind, mens) {
 
 export function parse(tokens, mens, opts = {}) {
   const n = tokens.length
-  const fail = (reason, at) => ({ ok: false, reason, at })
+  const hardFail = (reason, at) => ({ ok: false, reason, at })
+  let leniency = null
+  const fail = (reason, at) => {
+    if (opts.lenient && !/syncopation|do not fill|end on a whole|begins in the middle|stray|two dots|rest cannot/.test(reason)) { leniency = { ok: 'soft', reason, at }; return null }
+    return hardFail(reason, at)
+  }
   const st = tokens.map(t => {
     const base = baseTicks(t.k, mens)
     const s = { val: base, imp: 0, alt: false, why: [] }
@@ -55,6 +60,20 @@ export function parse(tokens, mens, opts = {}) {
   })
   if (tokens.some(t => t.dot && t.rest)) return fail('a rest cannot take a dot of perfection or addition')
   const dotUsed = tokens.map(t => !t.dot)
+  if (opts.relaxed) {
+    tokens.forEach((t, i) => {
+      if (!t.dot || t.rest || t.col || isPerfectLevel(t.k, mens) || t.k === 'L' || t.k === 'B') return
+      for (let j = i + 1; j < n; j++) {
+        const u = tokens[j]
+        if (u.rest || u.dot || RANK[u.k] < RANK[t.k]) break
+        if (RANK[u.k] > RANK[t.k]) {
+          st[i].val = st[i].val * 3 / 2; dotUsed[i] = true
+          st[i].why.push('dot of addition: half again its value')
+          break
+        }
+      }
+    })
+  }
 
   const levels = []
   if (mens.p === 3) levels.push(2)
@@ -71,22 +90,23 @@ export function parse(tokens, mens, opts = {}) {
 
     const isLargeNote = i => i >= 0 && i < n && RANK[tokens[i].k] === R && !tokens[i].rest && !tokens[i].col
     const isBiggerNote = i => i >= 0 && i < n && RANK[tokens[i].k] < R && !tokens[i].rest
-    const canImp = i => isLargeNote(i) && st[i].imp === 0
+    const canImp = i => (isLargeNote(i) || (opts.partial && isBiggerNote(i) && !tokens[i].col)) && st[i].imp === 0
+    const part = i => (RANK[tokens[i].k] < R ? ` (in part: one of its ${PLURAL[large]})` : '')
     const impX = i => {
       if (!canImp(i)) return false
       st[i].val -= unit; st[i].imp++
-      st[i].why.push(`imperfected a parte post by the following ${NAME[small]}`)
+      st[i].why.push(`imperfected a parte post by the following ${NAME[small]}${part(i)}`)
       return true
     }
     const impY = i => {
       if (!canImp(i)) return false
       st[i].val -= unit; st[i].imp++
-      st[i].why.push(`imperfected a parte ante by the preceding ${NAME[small]}`)
+      st[i].why.push(`imperfected a parte ante by the preceding ${NAME[small]}${part(i)}`)
       return true
     }
 
     let colRun = 0
-    for (let a = 0; a < anchors.length - 1; a++) {
+    span: for (let a = 0; a < anchors.length - 1; a++) {
       const xi = anchors[a], yi = anchors[a + 1]
       const X = xi >= 0 ? tokens[xi] : null
       const Y = yi < n ? tokens[yi] : null
@@ -97,19 +117,19 @@ export function parse(tokens, mens, opts = {}) {
       if (X && X.dot && !dotUsed[xi] && RANK[X.k] === R) { dotAt = 0; dotUsed[xi] = true }
       for (let i = xi + 1; i < yi; i++) {
         const before = acc % unit
-        if (before + st[i].val > unit && !opts.relaxed) return fail('a value straddles the grouping (syncopation)', i)
+        if (before + st[i].val > unit && !opts.relaxed) { const f_ = fail('a value straddles the grouping (syncopation)', i); if (f_) return f_; continue span }
         cur.push(i); acc += st[i].val
         if (acc % unit === 0) {
           items.push(cur); cur = []
           if (tokens[i].dot && !dotUsed[i]) {
-            if (dotAt !== null) return fail('two dots in one span', i)
+            if (dotAt !== null) { const f_ = fail('two dots in one span', i); if (f_) return f_; continue span }
             const nx = tokens[i + 1]
-            if (nx && RANK[nx.k] > RANK[tokens[i].k]) return fail('dot could be read as a dot of addition', i)
+            if (nx && RANK[nx.k] > RANK[tokens[i].k]) { const f_ = fail('dot could be read as a dot of addition', i); if (f_) return f_; continue span }
             dotAt = items.length; dotUsed[i] = true
           }
         }
       }
-      if (cur.length && !(opts.relaxed && acc % unit === 0)) return fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0])
+      if (cur.length && !(opts.relaxed && acc % unit === 0)) { const f_ = fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0]); if (f_) return f_; continue span }
       if (cur.length) items.push(cur)
       const u = opts.relaxed ? Math.round(acc / unit) : items.length
 
@@ -129,17 +149,17 @@ export function parse(tokens, mens, opts = {}) {
         if (u === 0 && Y && Y.col && RANK[Y.k] === R) continue
         const r = colRun % 3
         colRun = 0
-        if (r === 2) return fail('colored notes do not complete a perfection', xi)
+        if (r === 2) { const f_ = fail('colored notes do not complete a perfection', xi); if (f_) return f_; continue span }
         if (r === 1) {
-          if (u < 1) return fail('a lone colored note needs its completing value', xi)
-          if (dotAt !== null && dotAt !== 1) return fail('dot conflicts with coloration', xi)
+          if (u < 1) { const f_ = fail('a lone colored note needs its completing value', xi); if (f_) return f_; continue span }
+          if (dotAt !== null && dotAt !== 1) { const f_ = fail('dot conflicts with coloration', xi); if (f_) return f_; continue span }
           st[xi].why.push(`completed by the following ${NAME[small]}`)
           dotAt = 1
         } else if (dotAt === null) dotAt = 0
       } else colRun = 0
 
       const fallbackY = () => {
-        if (isBiggerNote(yi)) return false
+        if (isBiggerNote(yi) && !opts.partial) return false
         return impY(yi)
       }
 
@@ -147,43 +167,43 @@ export function parse(tokens, mens, opts = {}) {
         if (u === 0) continue
         // a larger note on either side can't be imperfected at this level
         // (that would be partial imperfection, which the games leave out)
-        if (isBiggerNote(xi) && isBiggerNote(yi) && u % 3 !== 0) return fail('would need partial imperfection', xi)
+        if (!opts.partial && isBiggerNote(xi) && isBiggerNote(yi) && u % 3 !== 0) { const f_ = fail('would need partial imperfection', xi); if (f_) return f_; continue span }
         if (u === 2) {
           if (single(items[1]) && canAlterBefore) alter(items[1])
           else {
-            if (!(canImp(xi) && canImp(yi))) return fail('two units with nothing to alter or imperfect', xi)
+            if (!(canImp(xi) && canImp(yi))) { const f_ = fail('two units with nothing to alter or imperfect', xi); if (f_) return f_; continue span }
             impX(xi); impY(yi)
           }
           continue
         }
         const r = u % 3
-        if (u >= 4 && r === 0 && !opts.relaxed) return fail('ambiguous: a multiple of three between large notes', xi)
+        if (u >= 4 && r === 0 && !opts.relaxed) { const f_ = fail('ambiguous: a multiple of three between large notes', xi); if (f_) return f_; continue span }
         if (r === 1) {
           if (!impX(xi)) {
-            if (isBiggerNote(xi)) return fail('would need partial imperfection', xi)
-            if (xi >= 0 && !tokens[xi].rest && !tokens[xi].col && st[xi].imp === 0) return fail('cannot imperfect', xi)
-            if (!fallbackY()) return fail('nothing to imperfect', xi)
+            if (isBiggerNote(xi) && !opts.partial) { const f_ = fail('would need partial imperfection', xi); if (f_) return f_; continue span }
+            if (xi >= 0 && !tokens[xi].rest && !tokens[xi].col && st[xi].imp === 0) { const f_ = fail('cannot imperfect', xi); if (f_) return f_; continue span }
+            if (!fallbackY()) { const f_ = fail('nothing to imperfect', xi); if (f_) return f_; continue span }
           }
         } else if (r === 2) {
-          if (!(canImp(xi) && canImp(yi))) return fail('cannot imperfect on both sides', xi)
+          if (!(canImp(xi) && canImp(yi))) { const f_ = fail('cannot imperfect on both sides', xi); if (f_) return f_; continue span }
           impX(xi); impY(yi)
         }
       } else {
         const aU = dotAt, bU = u - dotAt
-        if (aU > 1) return fail('unsupported dot placement', xi)
-        if (aU === 1 && !(X && X.col) && !impX(xi)) return fail('dot of division with nothing to imperfect', xi)
+        if (aU > 1) { const f_ = fail('unsupported dot placement', xi); if (f_) return f_; continue span }
+        if (aU === 1 && !(X && X.col) && !impX(xi)) { const f_ = fail('dot of division with nothing to imperfect', xi); if (f_) return f_; continue span }
         const rb = bU % 3
-        if (rb === 1 && !fallbackY()) return fail('nothing to imperfect after the dot', yi)
+        if (rb === 1 && !fallbackY()) { const f_ = fail('nothing to imperfect after the dot', yi); if (f_) return f_; continue span }
         if (rb === 2) {
           if (single(items[u - 1]) && canAlterBefore) alter(items[u - 1])
-          else return fail('two units after a dot with nothing to alter', yi)
+          else { const f_ = fail('two units after a dot with nothing to alter', yi); if (f_) return f_; continue span }
         }
       }
     }
-    if (colRun % 3 === 2) return fail('colored notes do not complete a perfection')
+    if (colRun % 3 === 2 && !opts.lenient) return hardFail('colored notes do not complete a perfection')
   }
 
-  if (dotUsed.some(d => !d)) return fail('a dot that no rule explains', dotUsed.findIndex(d => !d))
+  if (dotUsed.some(d => !d) && !opts.lenient) return hardFail('a dot that no rule explains', dotUsed.findIndex(d => !d))
 
   // positions and alignment for the imperfect levels
   const pos = []
@@ -209,7 +229,7 @@ export function parse(tokens, mens, opts = {}) {
       s.why.push(nx && nx.k === t.k ? `perfect: before a like ${nx.rest ? 'rest' : 'note'} (similis ante similem)` : 'perfect')
     } else s.why.push('regular value')
   }
-  return { ok: true, vals: st.map(s => s.val), why: st.map(s => s.why.join('; ')), pos, total: acc, st }
+  return { ok: true, vals: st.map(s => s.val), why: st.map(s => s.why.join('; ')), pos, total: acc, st, leniency }
 }
 
 // ─── Mensurations ────────────────────────────────────────────────────────────

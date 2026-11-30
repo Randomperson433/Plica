@@ -1,0 +1,31 @@
+title: Fumeux fume par fumée
+composer: Solage
+genre: Rondeau
+source: Chantilly, Bibliothèque et archives du château, MS 564, f. 59
+credit: Six-line staves, as in the manuscript. Rhythm checked against Nic's modern edition (bars 1–7).
+mensuration: O        # the opening section; the mensuration changes at bar 8
+lines: 6
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: F4
+key: F#
+image: /sources/fumeux-fume-cantus.jpg
+notes: [G3Br~ E3Br] G3Sb A3Br Bb3 m B3Sb A3M B3M G3M F3Br sb G3M F3M G3M E3M E3Sb Db3M C3M D3M B2M B2Sb
+level: Expert
+
+[excerpt]
+voice: Contratenor
+clef: F5
+image: /sources/fumeux-fume-contratenor.jpg
+notes: [D3Sb.~ E3Sb] D3M C#3Br sb D3M C3Sb A2Sb B2M G2Br. Bn2 m B2Sb B2Sb B2M C3Sb
+level: Expert
+
+[excerpt]
+voice: Tenor
+clef: F5
+key: Bb
+image: /sources/fumeux-fume-tenor.jpg
+notes: [G2Sb Bb2Sb~ A2Br] [C3Sb F3Sb G3Br~ D3Br.] C3Sb C3Sb. C3M F3Sb. F3Sb F3M
+level: Expert

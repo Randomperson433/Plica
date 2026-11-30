@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Shell, Runner, TranscribeQuestion } from './components/ui'
+import { Shell, Runner, TranscribeQuestion, Glyph, Passage } from './components/ui'
 import { tokenName, paletteFor } from './lib/questions'
-import { baseTicks } from './lib/engine'
+import { baseTicks, MENS_LIST } from './lib/engine'
+import { rich } from './components/sign'
 import { parsePiece, keyPositions } from './lib/sourcefmt'
 import { renderLigatures } from './lib/ligature'
 
@@ -40,7 +41,7 @@ function LigCanvas({ spec }) {
 }
 
 // Step 1: read each ligature as separate notes
-function LigatureStep({ ligs, onDone }) {
+function LigatureStep({ ligs, onDone, stepNo }) {
   const [vals, setVals] = useState(() => ligs.map(L => L.values.map(() => null)))
   const [checked, setChecked] = useState(false)
   const set = (i, j, v) => { if (!checked) setVals(a => a.map((row, r) => (r === i ? row.map((x, c) => (c === j ? v : x)) : row))) }
@@ -49,7 +50,7 @@ function LigatureStep({ ligs, onDone }) {
   const allRight = right.every(r => r.every(Boolean))
   return (
     <div className="ligstep">
-      <div className="qtag">Step 1 · Expand the ligatures</div>
+      <div className="qtag">Step {stepNo} · Expand the ligatures</div>
       <p className="ligstep-p">Before transcribing, read each ligature on this staff as separate notes. What is each note worth?</p>
       <div className="ligstep-list">
         {ligs.map((L, i) => (
@@ -79,39 +80,90 @@ function LigatureStep({ ligs, onDone }) {
   )
 }
 
+const SIGN_CHAR = { O: 'O', C: 'C', Od: '⊙', Cd: 'C·' }
+
+// Step 0: name the mensuration from the notes (optional)
+function MensurationStep({ mens, onDone }) {
+  const [chosen, setChosen] = useState(null)
+  const right = MENS_LIST.find(m => m.t === mens.t && m.p === mens.p)
+  const options = MENS_LIST
+  return (
+    <div className="ligstep">
+      <div className="qtag">Step 1 · Mensuration</div>
+      <p className="ligstep-p">No sign is written. Which mensuration does the music use? Look at how the notes group.</p>
+      <div className="options">
+        {options.map(m => {
+          let cls = 'opt'
+          if (chosen) cls += m === right ? ' opt-right' : m === chosen ? ' opt-wrong' : ' opt-dim'
+          return (
+            <button key={m.id} className={cls} disabled={!!chosen} onClick={() => setChosen(m)}>
+              <span className="opt-with-sign"><span className="opt-sign"><Glyph t={{ type: 'sign', sign: m.sign }} /></span><span>{rich(`${m.name} (${SIGN_CHAR[m.id]})`)}</span></span>
+            </button>
+          )
+        })}
+      </div>
+      {chosen && (
+        <div className="after">
+          <div className={`verdict ${chosen === right ? 'v-ok' : 'v-no'}`}>{chosen === right ? 'Correct.' : 'Not quite.'} {rich(mens.label)}.</div>
+          <button className="btn" onClick={() => onDone(chosen === right)}>Continue</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function SourceQuestion({ q, onAnswer, onNext, last }) {
   const ligs = q.ligatures.filter(L => L.spec)
-  const [step, setStep] = useState(ligs.length ? 'lig' : 'rhythm')
-  const [ligOk, setLigOk] = useState(true)
+  const steps = [...(q.findMens ? ['mens'] : []), ...(ligs.length ? ['lig'] : []), 'rhythm']
+  const [si, setSi] = useState(0)
+  const [okSoFar, setOkSoFar] = useState(true)
+  const step = steps[si]
+  const advance = ok => { setOkSoFar(o => o && ok); setSi(i => i + 1) }
+  const stepNo = steps.indexOf(step) + 1
+  if (step === 'mens') {
+    return (
+      <div className="card">
+        <div className="qtag">{q.tag}</div>
+        {q.image}
+        <div className="figure"><q.Staff /></div>
+        <MensurationStep mens={q.mens} onDone={advance} />
+      </div>
+    )
+  }
+  const ligOk = okSoFar
   if (step === 'lig') {
     return (
       <div className="card">
         <div className="qtag">{q.tag}</div>
         {q.image}
-        <LigatureStep ligs={ligs} onDone={ok => { setLigOk(ok); setStep('rhythm') }} />
+        <LigatureStep ligs={ligs} stepNo={stepNo} onDone={advance} />
       </div>
     )
   }
   return (
     <TranscribeQuestion
-      q={{ ...q, kind: 'transcribe', tag: ligs.length ? `${q.tag} · step 2` : q.tag }}
+      q={{ ...q, kind: 'transcribe', tag: steps.length > 1 ? `${q.tag} · step ${stepNo}` : q.tag, prompt: q.prompt }}
       onAnswer={ok => onAnswer(ok && ligOk)} onNext={onNext} last={last} />
   )
 }
 
-function question(piece, ex) {
+function question(piece, ex, findMens) {
   const answer = ex.answer
   const bars = new Set()
   let acc = 0
   const unit = baseTicks('B', piece.mens)
   answer.forEach((v, k) => { acc += v; if (acc % unit === 0 && k < answer.length - 1) bars.add(k) })
-  const prefix = [{ type: 'clef', pos: (5 - ex.clef.line) * 2 }]
+  const lines = ex.clef.lines
+  const prefix = [{ type: 'clef', pos: (lines - ex.clef.line) * 2, shape: ex.clef.shape }]
   const marks = keyPositions(ex.key, ex.clef)
   if (marks.length) prefix.push({ type: 'key', marks })
+  const Staff = () => <Passage tokens={ex.tokens} prefix={prefix} lines={lines} era={piece.era} />
+  const base = 'Read the staff in the manuscript and give each note its modern value at 1:4.'
+  const tail = ' The staff below follows the manuscript note for note, with ligatures written out under brackets.'
   return {
-    kind: 'custom', Component: SourceQuestion, era: piece.era,
+    kind: 'custom', Component: SourceQuestion, era: piece.era, findMens, mens: piece.mens, Staff, lines,
     tag: `${piece.composer} · ${piece.title} · ${ex.voice}`,
-    prompt: <>Read the staff in the manuscript and give each note its modern value at 1:4. <span className="given">Mensuration: {piece.mens.name}. The staff below follows the manuscript note for note, with ligatures written out under brackets.</span></>,
+    prompt: <>{base} <span className="given">Mensuration: {rich(piece.mens.label)}.{tail}</span></>,
     image: <ManuscriptImage src={ex.image} link={ex.link} credit={piece.source} />,
     tokens: ex.tokens, prefix, answer, locked: ex.unscored,
     ligatures: ex.ligatures,
@@ -121,14 +173,22 @@ function question(piece, ex) {
   }
 }
 
+function readPref() { try { return localStorage.getItem('plica-find-mens') === '1' } catch { return false } }
+
 export default function Sources() {
   const [run, setRun] = useState(null)
+  const [findMens, setFindMens] = useState(readPref)
+  const toggle = v => { setFindMens(v); try { localStorage.setItem('plica-find-mens', v ? '1' : '0') } catch { /* storage unavailable */ } }
   return (
     <Shell title="From the sources" accent={ACCENT} onTitle={() => setRun(null)}>
       {!run ? (
         <>
           <h1 className="game-title">From the sources</h1>
           <p className="game-lede">Real staves from real manuscripts. Read the notation in the facsimile, expand any ligatures, and write out the rhythm.</p>
+          <label className="check">
+            <input type="checkbox" checked={findMens} onChange={e => toggle(e.target.checked)} />
+            <span>Work out the mensuration myself <span className="check-sub">Otherwise it’s given with each staff.</span></span>
+          </label>
           {PIECES.filter(p => p.excerpts.length).map(piece => (
             <div key={piece.id} className="src-piece">
               <h2>{piece.title} <span>{piece.composer}{piece.genre && ` · ${piece.genre}`}</span></h2>
@@ -150,7 +210,7 @@ export default function Sources() {
         </>
       ) : (
         <Runner key={run.piece.id + run.start} total={run.piece.excerpts.length - run.start}
-          make={i => question(run.piece, run.piece.excerpts[run.start + i])}
+          make={i => question(run.piece, run.piece.excerpts[run.start + i], findMens)}
           onExit={() => setRun(null)} endNote={() => 'Straight from the manuscript.'} />
       )}
     </Shell>

@@ -20,28 +20,34 @@ export function mensFromCode(code, modus) {
   const p = c.includes('.') ? 3 : 2
   const m = /perf/i.test(modus || '') ? 3 : 2
   const names = { '3,2': 'tempus perfectum, prolatio minor', '2,2': 'tempus imperfectum, prolatio minor', '3,3': 'tempus perfectum, prolatio maior', '2,3': 'tempus imperfectum, prolatio maior' }
-  return { m, t, p, sign: (t === 3 ? 'O' : 'C') + (p === 3 ? '.' : ''), name: names[`${t},${p}`] + (m === 3 ? ', modus perfectus' : '') }
+  const symbol = { '3,2': 'O', '2,2': 'C', '3,3': '⊙', '2,3': 'C·' }[`${t},${p}`]
+  const name = names[`${t},${p}`]
+  return { m, t, p, sign: (t === 3 ? 'O' : 'C') + (p === 3 ? '.' : ''), symbol, name, label: `${name} (${symbol})${m === 3 ? ', modus perfectus' : ''}` }
 }
 
-function clefInfo(code) {
+function clefInfo(code, lines = 5) {
   const m = /^([CFG])(\d)$/i.exec(code.trim())
-  if (!m) throw new Error(`clef "${code}": use C1–C5, F3–F5 or G1–G2`)
+  if (!m) throw new Error(`clef "${code}": use a letter and a staff line counted from the bottom, e.g. C4 or F5`)
   const shape = m[1].toUpperCase(), line = Number(m[2])
   const ref = shape === 'C' ? 4 * 7 : shape === 'F' ? 3 * 7 + 3 : 4 * 7 + 4
-  return { shape, line, ref }
+  return { shape, line, ref, lines }
 }
 
 const diatonic = (letter, oct) => oct * 7 + LETTERS.indexOf(letter.toLowerCase())
-const yFor = (clef, d) => (5 - clef.line) * 2 - (d - clef.ref)
+const yFor = (clef, d) => (clef.lines - clef.line) * 2 - (d - clef.ref)
 
 function parseNotes(str, clef) {
   const out = []
   let inLig = false
+  let pending = null
   for (const raw of str.trim().split(/\s+/)) {
     let w = raw
     const open = w.startsWith('['); if (open) { w = w.slice(1); inLig = true }
     const close = w.endsWith(']'); if (close) w = w.slice(0, -1)
-    const m = /^(?:([A-Ga-g])([#b]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)(\.?)(\*?)(~?)$/.exec(w)
+    // a sign on its own (e.g. "Bb3"): drawn just before the next note or rest, where the scribe put it
+    const lone = /^([A-Ga-g])([#bn])(-?\d)$/.exec(w)
+    if (lone) { pending = { acc: lone[2], y: yFor(clef, diatonic(lone[1], Number(lone[3]))) }; continue }
+    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)(\.?)(\*?)(~?)$/.exec(w)
     if (!m) throw new Error(`can't read "${raw}"`)
     const [, letter, acc, oct, val, dot, col, obl] = m
     const t = { k: VAL[val] }
@@ -53,9 +59,10 @@ function parseNotes(str, clef) {
       if (!letter) throw new Error(`"${raw}": notes need a pitch, e.g. D4${val}`)
       t.d = diatonic(letter, Number(oct))
       t.y = yFor(clef, t.d)
-      t.pitch = letter.toUpperCase() + (acc || '') + oct
+      t.pitch = letter.toUpperCase() + (acc === 'n' ? '' : acc || '') + oct
       if (acc) t.acc = acc
     }
+    if (pending) { t.preAcc = pending; pending = null }
     if (dot) t.dot = true
     if (col) t.col = true
     if (obl) t.obl = true
@@ -109,7 +116,7 @@ export function parsePiece(text, fileName = '') {
   const pieceId = fileName.replace(/^.*\//, '').replace(/\.txt$/, '')
   const raw = blocks.slice(1).map((b, i) => {
     const h = header(strip(b))
-    const clef = clefInfo(h.clef || meta.clef || 'C4')
+    const clef = clefInfo(h.clef || meta.clef || 'C4', Number(h.lines || meta.lines || 5))
     const tokens = parseNotes(h.notes || '', clef)
     const then = h.then ? parseNotes(h.then, clef) : []
     return { i, h, clef, tokens, then, voice: h.voice || 'Cantus' }
@@ -123,7 +130,7 @@ export function parsePiece(text, fileName = '') {
   for (const [voice, list] of Object.entries(byVoice)) {
     const all = list.flatMap(e => e.tokens)
     const tail = list[list.length - 1].then
-    const res = parse([...all, ...tail], mens, { relaxed: true })
+    const res = parse([...all, ...tail], mens, { relaxed: true, lenient: true, partial: true })
     if (!res.ok) { errors.push(`${pieceId} · ${voice}: ${res.reason} (note ${res.at + 1})`); continue }
     const unit = baseTicks('B', mens)
     let k = 0
@@ -136,7 +143,7 @@ export function parsePiece(text, fileName = '') {
       const endTick = res.pos[k + n - 1] + res.vals[k + n - 1]
       const lastK = e.tokens[n - 1].k
       const PARENT = { M: 'S', S: 'B', B: 'L', L: 'L' }
-      const couldChange = isPerfectLevel(lastK, mens) || isPerfectLevel(PARENT[lastK], mens)
+      const couldChange = !e.tokens[n - 1].col && (isPerfectLevel(lastK, mens) || isPerfectLevel(PARENT[lastK], mens))
       if (isLast && !tail.length && endTick % unit !== 0 && !e.tokens[n - 1].rest && couldChange) {
         unscored.add(n - 1)
         why[n - 1] = 'not scored: its value depends on what comes after this staff'
@@ -156,10 +163,11 @@ export function parsePiece(text, fileName = '') {
         const lig = ligatures.find(L => j >= L.start && j <= L.end)
         const out = { k: t.k, y: t.y }
         const keyAccs = (e.h.key ?? meta.key ?? '').split(/[\s,]+/).filter(Boolean).map(x => x.toUpperCase())
-        if (t.acc && !keyAccs.includes(t.pitch.replace(/-?\d+$/, '').toUpperCase())) out.acc = t.acc
+        if (t.acc && (t.acc === 'n' || !keyAccs.includes(t.pitch.replace(/-?\d+$/, '').toUpperCase()))) out.acc = t.acc
         if (t.rest) out.rest = true
         if (t.dot) out.dot = true
         if (t.col) out.col = true
+        if (t.preAcc) out.preAcc = t.preAcc
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
         return out
       })
@@ -191,9 +199,9 @@ export function keyPositions(key, clef) {
   return key.split(/[\s,]+/).filter(Boolean).map(k => {
     const letter = k[0].toLowerCase(), acc = k.slice(1)
     let best = null
-    for (let oct = 6; oct >= 1; oct--) {
+    for (let oct = 6; oct >= 0; oct--) {
       const y = yFor(clef, diatonic(letter, oct))
-      if (y >= 0 && y <= 8) { best = y; break }
+      if (y >= 0 && y <= (clef.lines - 1) * 2) { best = y; break }
     }
     return { y: best ?? 4, acc: acc === '#' ? '♯' : '♭' }
   })

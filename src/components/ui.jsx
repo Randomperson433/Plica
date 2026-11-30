@@ -14,7 +14,7 @@ export function Glyph({ t, era, staff }) {
 }
 
 // ─── A staff of tokens, optionally with answer slots underneath ──────────────
-export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps }) {
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps, lines = 5 }) {
   const { era: ctxEra } = useEra()
   const era = eraProp || ctxEra
   const cols = []
@@ -38,7 +38,7 @@ export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue,
   return (
     <div className="passage-wrap">
       <div className="passage">
-        <div className="staff" style={{ top: STAFF_TOP - 0.5, height: 4 * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
+        <div className="staff" style={{ top: STAFF_TOP - 0.5, height: (lines - 1) * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
         {cols.map(({ t, key, idx, lig, top }) => (
           <div className="pcol" key={key}>
             {lig && <div className={`ligbar ligbar-${lig}`} style={{ top }} />}
@@ -306,6 +306,7 @@ export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
           onSlotClick={onSlotClick}
           bars={checked ? q.bars : null}
           era={q.era}
+          lines={q.lines}
           locked={q.tokens.map((_, k) => isLocked(k))}
         />
       </div>

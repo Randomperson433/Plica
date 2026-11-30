@@ -4,7 +4,7 @@
 
 export const SP = 14
 export const STAFF_TOP = 3 * SP
-export const COL_H = STAFF_TOP + 4 * SP + 2.4 * SP
+export const COL_H = STAFF_TOP + 5 * SP + 2.4 * SP
 
 export const INK = '#1c1b19'
 export const RED = '#b3261e'
@@ -24,6 +24,7 @@ export function glyphWidth(t) {
   let w = t.rest ? 1.2 * SP : t.k === 'L' ? 2 * SP : t.k === 'B' ? 1.8 * SP : 1.5 * SP
   if (t.dot) w += 0.7 * SP
   if (t.acc) w += 1 * SP
+  if (t.preAcc) w += 1 * SP
   return w
 }
 
@@ -41,7 +42,7 @@ export function drawAccidental(ctx, acc, x, pos) {
     ctx.quadraticCurveTo(x + SP * 0.85, cy - SP * 0.55, x + SP * 0.62, cy + SP * 0.02)
     ctx.lineTo(x + 0.3, cy + SP * 0.45)
     ctx.stroke()
-  } else if (acc === '#') {
+  } else if (acc === '#' || acc === 'n') {
     ctx.lineWidth = 1.2
     for (const dx of [0.2, 0.55]) { ctx.beginPath(); ctx.moveTo(x + SP * dx + 2, cy - SP * 0.75); ctx.lineTo(x + SP * dx - 2, cy + SP * 0.75); ctx.stroke() }
     ctx.lineWidth = 1.9
@@ -136,6 +137,7 @@ function line(ctx, x1, y1, x2, y2, lw, color) {
 
 // Draw a note or rest token centred in a column [x, x+w]
 export function drawToken(ctx, t, x, w, era) {
+  if (t.preAcc) { drawAccidental(ctx, t.preAcc.acc, x + SP * 0.25, t.preAcc.y); x += SP; w -= SP }
   if (t.acc && !t.rest) { drawAccidental(ctx, t.acc, x + SP * 0.25, t.y ?? 4); x += SP; w -= SP }
   const cx = x + (t.dot ? (w - 0.7 * SP) / 2 : w / 2)
   const { fill, color } = noteStyle(t, era)
@@ -200,13 +202,18 @@ export function drawSign(ctx, sign, x, w) {
   }
 }
 
-export function drawClef(ctx, x, w, pos = 2) {
-  // mensural C clef: two small squares joined by a vertical stroke
-  const cx = x + w / 2, cy = yOf(pos)
+export function drawClef(ctx, x, w, pos = 2, shape = 'C') {
+  // mensural C clef: two small squares joined by a vertical stroke.
+  // The F clef adds a second, taller stroke with a square to its left.
+  const cx = x + w / 2 + (shape === 'F' ? 4 : 0), cy = yOf(pos)
   ctx.fillStyle = INK
   ctx.fillRect(cx - 4, cy - SP * 0.95, 6, SP * 0.75)
   ctx.fillRect(cx - 4, cy + SP * 0.2, 6, SP * 0.75)
   ctx.fillRect(cx - 4, cy - SP * 0.95, 1.6, SP * 1.9)
+  if (shape === 'F') {
+    ctx.fillRect(cx - 13, cy - SP * 0.55, 5, SP * 0.8)
+    ctx.fillRect(cx - 13, cy - SP * 0.55, 1.4, SP * 2.2)
+  }
 }
 
 export function drawLetter(ctx, text, x, w) {
@@ -233,7 +240,7 @@ export function drawColumn(canvas, t, era, opts = {}) {
   const ctx = setupCanvas(canvas, w, COL_H)
   if (opts.staff) drawStaff(ctx, 0, w)
   if (t.type === 'sign') drawSign(ctx, t.sign, 0, w)
-  else if (t.type === 'clef') drawClef(ctx, 0, w, t.pos ?? 2)
+  else if (t.type === 'clef') drawClef(ctx, 0, w, t.pos ?? 2, t.shape)
   else if (t.type === 'letter') drawLetter(ctx, t.text, 0, w)
   else if (t.type === 'square') drawSquare(ctx, t.strokes, 0, w)
   else if (t.type === 'bar') line(ctx, w / 2, STAFF_TOP, w / 2, STAFF_TOP + 4 * SP, 1, 'rgba(28,27,25,0.55)')

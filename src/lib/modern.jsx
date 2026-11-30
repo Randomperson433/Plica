@@ -14,6 +14,7 @@ const PARTS = {
   [TPM * 6]: [{ g: 'H', dot: true }],
   [TPM * 8]: [{ g: 'W' }],
   [TPM * 9]: [{ g: 'H', dot: true }, { g: 'Q', dot: true }],
+  [TPM * 10]: [{ g: 'W' }, { g: 'Q' }],
   [TPM * 12]: [{ g: 'W', dot: true }],
   [TPM * 2 / 3]: [{ g: 'E', trip: true }],
   [TPM * 4 / 3]: [{ g: 'Q', trip: true }],
@@ -23,7 +24,7 @@ const PARTS = {
 const NAMES = {
   [TPM * 1]: 'eighth', [TPM * 2]: 'quarter', [TPM * 3]: 'dotted quarter', [TPM * 4]: 'half',
   [TPM * 5]: 'half tied to eighth', [TPM * 6]: 'dotted half', [TPM * 8]: 'whole',
-  [TPM * 9]: 'dotted half tied to dotted quarter', [TPM * 12]: 'dotted whole',
+  [TPM * 9]: 'dotted half tied to dotted quarter', [TPM * 10]: 'whole tied to quarter', [TPM * 12]: 'dotted whole',
   [TPM * 2 / 3]: 'triplet eighth', [TPM * 4 / 3]: 'triplet quarter', [TPM * 8 / 3]: 'triplet half',
 }
 
