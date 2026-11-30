@@ -1,6 +1,6 @@
 // Ligature renderer (shared by the Ligatures game, the guide and the home icon).
 // Void (white-notation) ligatures are drawn as outlines.
-const W = 13.5, H = 12, SP = H / 2, STEP = SP, TAIL = 44
+const W = 12, H = 12, SP = H / 2, STEP = SP, TAIL = 44
 
 export function layoutSpec(spec) {
   const notes = spec.notes, n = notes.length

@@ -2,7 +2,7 @@ title: Douce dame jolie
 composer: Guillaume de Machaut
 genre: Virelai
 source: Kansas City, private collection of James E. and Elizabeth J. Ferrell, MS 1 (Machaut MS Vg, the “Vogüé” or “Wildenstein” manuscript), f. 322v
-mensuration: C.   # tempus imperfectum, prolatio maior (6/8 at 1:4)
+mensuration: C    # tempus imperfectum, prolatio minor (2/4 at 1:4)
 checked: no       # Nic's reading of the notes; rhythm from the rules engine
 
 [excerpt]

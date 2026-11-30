@@ -8,7 +8,7 @@
 // Extras: a trailing "." is a dot after the note; a trailing "*" makes it
 //         colored (red in black notation); "[" and "]" wrap a ligature; a
 //         trailing "~" joins a note to the next one in an oblique.
-import { parse, TPM, baseTicks } from './engine.js'
+import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
 import { computeAnswer } from './ligature.js'
 
 const VAL = { L: 'L', Br: 'B', Sb: 'S', M: 'M', l: 'L', br: 'B', sb: 'S', m: 'M' }
@@ -54,6 +54,7 @@ function parseNotes(str, clef) {
       t.d = diatonic(letter, Number(oct))
       t.y = yFor(clef, t.d)
       t.pitch = letter.toUpperCase() + (acc || '') + oct
+      if (acc) t.acc = acc
     }
     if (dot) t.dot = true
     if (col) t.col = true
@@ -133,7 +134,10 @@ export function parsePiece(text, fileName = '') {
       const unscored = new Set()
       const isLast = si === list.length - 1
       const endTick = res.pos[k + n - 1] + res.vals[k + n - 1]
-      if (isLast && !tail.length && endTick % unit !== 0 && !e.tokens[n - 1].rest) {
+      const lastK = e.tokens[n - 1].k
+      const PARENT = { M: 'S', S: 'B', B: 'L', L: 'L' }
+      const couldChange = isPerfectLevel(lastK, mens) || isPerfectLevel(PARENT[lastK], mens)
+      if (isLast && !tail.length && endTick % unit !== 0 && !e.tokens[n - 1].rest && couldChange) {
         unscored.add(n - 1)
         why[n - 1] = 'not scored: its value depends on what comes after this staff'
       }
@@ -151,6 +155,8 @@ export function parsePiece(text, fileName = '') {
       const tokens = e.tokens.map((t, j) => {
         const lig = ligatures.find(L => j >= L.start && j <= L.end)
         const out = { k: t.k, y: t.y }
+        const keyAccs = (e.h.key ?? meta.key ?? '').split(/[\s,]+/).filter(Boolean).map(x => x.toUpperCase())
+        if (t.acc && !keyAccs.includes(t.pitch.replace(/-?\d+$/, '').toUpperCase())) out.acc = t.acc
         if (t.rest) out.rest = true
         if (t.dot) out.dot = true
         if (t.col) out.col = true

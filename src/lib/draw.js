@@ -15,15 +15,39 @@ export const yOf = pos => STAFF_TOP + pos * SP / 2
 // widths of a column for each glyph
 export function glyphWidth(t) {
   if (t.type === 'sign') return 3.4 * SP
-  if (t.type === 'clef') return 2.2 * SP
+  if (t.type === 'clef') return 2 * SP
   if (t.type === 'letter') return 3.6 * SP
   if (t.type === 'square') return 3 * SP
   if (t.type === 'bar') return 1.2 * SP
-  if (t.type === 'key') return (0.9 * t.marks.length + 0.8) * SP
-  if (t.type === 'gap') return 1.4 * SP
-  let w = t.rest ? 1.5 * SP : t.k === 'L' ? 2.6 * SP : t.k === 'B' ? 2.4 * SP : 1.9 * SP
-  if (t.dot) w += 0.8 * SP
+  if (t.type === 'key') return (0.9 * t.marks.length + 0.6) * SP
+  if (t.type === 'gap') return t.w ?? 1.4 * SP
+  let w = t.rest ? 1.2 * SP : t.k === 'L' ? 2 * SP : t.k === 'B' ? 1.8 * SP : 1.5 * SP
+  if (t.dot) w += 0.7 * SP
+  if (t.acc) w += 1 * SP
   return w
+}
+
+// Accidentals in the shapes the scribes used: a "b" with a pointed bowl, and a
+// slanted double cross for the sharp.
+export function drawAccidental(ctx, acc, x, pos) {
+  const cy = yOf(pos)
+  ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineCap = 'round'
+  if (acc === 'b') {
+    ctx.lineWidth = 1.3
+    ctx.beginPath(); ctx.moveTo(x, cy - SP * 1.55); ctx.lineTo(x, cy + SP * 0.45); ctx.stroke()
+    ctx.lineWidth = 1.9
+    ctx.beginPath()
+    ctx.moveTo(x, cy - SP * 0.1)
+    ctx.quadraticCurveTo(x + SP * 0.85, cy - SP * 0.55, x + SP * 0.62, cy + SP * 0.02)
+    ctx.lineTo(x + 0.3, cy + SP * 0.45)
+    ctx.stroke()
+  } else if (acc === '#') {
+    ctx.lineWidth = 1.2
+    for (const dx of [0.2, 0.55]) { ctx.beginPath(); ctx.moveTo(x + SP * dx + 2, cy - SP * 0.75); ctx.lineTo(x + SP * dx - 2, cy + SP * 0.75); ctx.stroke() }
+    ctx.lineWidth = 1.9
+    for (const dy of [-0.22, 0.22]) { ctx.beginPath(); ctx.moveTo(x - SP * 0.05, cy + SP * dy + 1.5); ctx.lineTo(x + SP * 0.8, cy + SP * dy - 1.5); ctx.stroke() }
+  }
+  ctx.lineCap = 'butt'
 }
 
 export function setupCanvas(canvas, w, h) {
@@ -112,7 +136,8 @@ function line(ctx, x1, y1, x2, y2, lw, color) {
 
 // Draw a note or rest token centred in a column [x, x+w]
 export function drawToken(ctx, t, x, w, era) {
-  const cx = x + (t.dot ? (w - 0.8 * SP) / 2 : w / 2)
+  if (t.acc && !t.rest) { drawAccidental(ctx, t.acc, x + SP * 0.25, t.y ?? 4); x += SP; w -= SP }
+  const cx = x + (t.dot ? (w - 0.7 * SP) / 2 : w / 2)
   const { fill, color } = noteStyle(t, era)
   if (t.rest) {
     ctx.fillStyle = color
@@ -130,7 +155,7 @@ export function drawToken(ctx, t, x, w, era) {
     const cy = yOf(t.y ?? 4)
     const h = SP * 0.98
     if (t.k === 'L' || t.k === 'B') {
-      const bw = SP * 1.1
+      const bw = SP * 0.98
       body(ctx, 'rect', cx, cy, bw, h, fill, color)
       if (t.k === 'L') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
     } else {
@@ -217,7 +242,7 @@ export function drawColumn(canvas, t, era, opts = {}) {
     ctx.fillStyle = INK
     ctx.font = `${SP * 1.9}px "Noto Music", "EB Garamond", serif`
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'
-    t.marks.forEach((mk, i) => ctx.fillText(mk.acc, SP * (0.8 + 0.9 * i), yOf(mk.y) + SP * 0.35))
+    t.marks.forEach((mk, i) => drawAccidental(ctx, mk.acc === '♯' ? '#' : 'b', SP * (0.3 + 0.9 * i), mk.y))
   }
   else drawToken(ctx, t, 0, w, era)
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Shell, ModeCards, Runner, Glyph, Passage } from './components/ui'
 import { useEra } from './lib/era'
-import { MENS, MENS_LIST, genGuess, parse, pick, shuffle } from './lib/engine'
+import { MENS, MENS_LIST, genGuess, parse, pick, shuffle, TPM } from './lib/engine'
 import { mc, fromBank } from './lib/questions'
 import { ModernValue } from './lib/modern'
 
@@ -58,6 +58,20 @@ const REASON = {
   'two units with nothing to alter or imperfect': 'two smaller notes could be neither altered nor absorbed by imperfection',
   'cannot imperfect on both sides': 'the leftover notes could not imperfect the notes on either side',
 }
+// Scribes spaced the notes by perfection: a little extra room after each
+// tempus, and in major prolation a slight gap after each group of three minims.
+function groupGaps(g, m) {
+  const gaps = {}
+  const Bt = m.t * m.p * TPM, St = m.p * TPM
+  g.res.vals.forEach((v, i) => {
+    if (i === g.res.vals.length - 1) return
+    const end = g.res.pos[i] + v
+    if (end % Bt === 0) gaps[i] = 14
+    else if (m.p === 3 && end % St === 0 && (g.tokens[i].k === 'M' || g.tokens[i + 1].k === 'M')) gaps[i] = 7
+  })
+  return gaps
+}
+
 function guessQuestion() {
   const target = pick(MENS_LIST)
   const g = genGuess(target.id)
@@ -69,7 +83,7 @@ function guessQuestion() {
   return {
     kind: 'mc', tag: 'Guess the mensuration',
     prompt: 'No sign is given. Which mensuration makes this passage work?',
-    figure: <Passage tokens={g.tokens} prefix={[CLEF]} />,
+    figure: <Passage tokens={g.tokens} prefix={[CLEF]} gaps={groupGaps(g, target)} />,
     options: shuffle(MENS_LIST.map(m => ({ label: signOpt(m), correct: m === target }))),
     explanation: (
       <>

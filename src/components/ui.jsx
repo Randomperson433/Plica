@@ -14,24 +14,34 @@ export function Glyph({ t, era, staff }) {
 }
 
 // ─── A staff of tokens, optionally with answer slots underneath ──────────────
-export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked }) {
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps }) {
   const { era: ctxEra } = useEra()
   const era = eraProp || ctxEra
   const cols = []
   prefix.forEach((t, i) => cols.push({ t, key: 'p' + i, idx: -1 }))
   cols.push({ t: { type: 'gap' }, key: 'g0', idx: -1 })
+  // bracket height for each ligature: just above its highest note
+  const ligTop = []
+  let cur = null
   tokens.forEach((t, i) => {
-    cols.push({ t, key: 't' + i, idx: i, lig: t.lig })
-    if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1, lig: t.lig === 'start' || t.lig === 'mid' ? 'mid' : null })
+    if (t.lig === 'start') cur = { min: t.y ?? 4, idx: [] }
+    if (t.lig && cur) { cur.min = Math.min(cur.min, t.y ?? 4); cur.idx.push(i) }
+    if (t.lig === 'end' && cur) { const top = Math.min(yOf(-1.4), yOf(cur.min) - SP * 1.25); cur.idx.forEach(k => { ligTop[k] = top }); cur = null }
+  })
+  tokens.forEach((t, i) => {
+    cols.push({ t, key: 't' + i, idx: i, lig: t.lig, top: ligTop[i] })
+    const inLig = t.lig === 'start' || t.lig === 'mid'
+    if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1, lig: inLig ? 'mid' : null, top: ligTop[i] })
+    if (gaps && gaps[i]) cols.push({ t: { type: 'gap', w: gaps[i] }, key: 'q' + i, idx: -1, lig: inLig ? 'mid' : null, top: ligTop[i] })
   })
   cols.push({ t: { type: 'gap' }, key: 'g1', idx: -1 })
   return (
     <div className="passage-wrap">
       <div className="passage">
         <div className="staff" style={{ top: STAFF_TOP - 0.5, height: 4 * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
-        {cols.map(({ t, key, idx, lig }) => (
+        {cols.map(({ t, key, idx, lig, top }) => (
           <div className="pcol" key={key}>
-            {lig && <div className={`ligbar ligbar-${lig}`} style={{ top: yOf(-5.5) }} />}
+            {lig && <div className={`ligbar ligbar-${lig}`} style={{ top }} />}
             <Glyph t={t} era={era} />
             {slots && (
               idx >= 0 ? (
