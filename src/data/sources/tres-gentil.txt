@@ -2,7 +2,7 @@ title: Tres gentil cuer amoureux
 composer: Solage
 genre: Virelai
 source: Chantilly, Bibliothèque et archives du château, MS 564, f. 18r
-credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the PMFC edition (bars 1–14).
+credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the PMFC edition: cantus bars 1–14, contratenor bars 1–5, tenor bars 1–17.
 mensuration: C.       # tempus imperfectum, prolatio maior
 lines: 6
 checked: yes
@@ -16,3 +16,23 @@ image: /sources/tres-gentil-cantus.jpg
 notes: m m D4M D4Sb A4M A4M G4M E4M C4M D4M B3M A3Sb B3M m C4M D4M E4Sb G4Sb A4M m B4M A4M A4Sb G4M A4Sb sb [D4Sb E4Sb] C4M A3M B3M C4M D4M C4M. D4Sb m m A4M A4M A4M A4M G4M C5M B4M A4Sb G4M G4Sb F4M A4Sb m m A4M B4Sb G4Sb E4Br
 then: F4M G4M F4M E4M D4Sb
 level: Medium
+
+[excerpt]
+voice: Contratenor
+clef: C5
+lines: 6
+image: /sources/tres-gentil-contratenor.jpg
+# Red semibreves are imperfect (two minims). The last red G is tied over
+# the barline in modern notation.
+notes: [D3Sb* G3Sb*] F3Sb* m A3Sb m B3Sb D4Sb C4M C4Sb B3M m A3M G3M [E3Sb* F3Sb*] E3Sb* [D3Sb* G3Sb*]
+level: Expert
+
+[excerpt]
+voice: Tenor
+clef: C5
+lines: 6
+image: /sources/tres-gentil-tenor.jpg
+# "|" after the C–B ligature (bar 11): the A minim starts the next tempus, as in
+# the edition, so the C and A semibreves after it are imperfected a parte ante.
+notes: D4Br [C4Sb G3Sb~ F3Br] A3Sb C4M B3Sb A3M [C4Sb D4Sb] [A3Sb C4Sb] [B3Sb*~ A3Sb*] G3Sb* [D3Sb* F3Sb*] E3Sb* [D3Br D4Br] [C4Sb~ B3Sb] | A3M C4Sb B3M A3Sb G3Sb sb A3Sb B3M C4Sb A3M F3Br [E3Sb A3Sb] G3Sb
+level: Expert
