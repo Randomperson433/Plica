@@ -130,7 +130,7 @@ export function parsePiece(text, fileName = '') {
   for (const [voice, list] of Object.entries(byVoice)) {
     const all = list.flatMap(e => e.tokens)
     const tail = list[list.length - 1].then
-    const res = parse([...all, ...tail], mens, { relaxed: true, lenient: true, partial: true })
+    const res = parse([...all, ...tail], mens, { relaxed: true, lenient: true, partial: true, colorImperfect: /imperf/i.test(meta.coloration || '') })
     if (!res.ok) { errors.push(`${pieceId} · ${voice}: ${res.reason} (note ${res.at + 1})`); continue }
     const unit = baseTicks('B', mens)
     let k = 0

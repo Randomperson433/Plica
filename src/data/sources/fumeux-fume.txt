@@ -2,7 +2,7 @@ title: Fumeux fume par fumée
 composer: Solage
 genre: Rondeau
 source: Chantilly, Bibliothèque et archives du château, MS 564, f. 59
-credit: Six-line staves, as in the manuscript. Rhythm checked against Nic's modern edition (bars 1–7).
+credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staves, as in the manuscript. Rhythm checked against a modern edition (bars 1–7).
 mensuration: O        # the opening section; the mensuration changes at bar 8
 lines: 6
 checked: yes

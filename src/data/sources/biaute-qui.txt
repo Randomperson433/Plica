@@ -1,9 +1,10 @@
 title: Biauté qui toutes autres pere
 composer: Guillaume de Machaut
 genre: Ballade (B4)
-source: Machaut manuscript (Nic's images; shelfmark and folio to confirm)
-credit: Rhythm checked against Nic's modern transcription (bars 1–12).
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 455v
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against a modern transcription (bars 1–12).
 mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+coloration: imperfect   # Machaut's red: a red value is imperfect; red on an already imperfect value changes nothing
 checked: yes
 
 [excerpt]
@@ -19,4 +20,4 @@ voice: Tenor
 clef: C3
 image: /sources/biaute-qui-tenor.jpg
 # red ligature at the end: five colored breves (Machaut's red hemiola)
-notes: D4L C4Sb B3Br. m A3M D4M C4M D4M B3M A3Sb D4Br E4Sb C#4Br m D4M Eb4 F4M E4M F4M D4M E4Sb E4Br sb [D4Br*~ C4Br* D4Br* E4Br*~ A3Br*]
+notes: D4L C4Sb B3Br. m A3M D4M C4M D4M B3M A3Sb D4Br E4Sb C#4Br m D4M Eb4 F4M E4M F4M D4M E4Sb E4Br sb* [D4Br*~ C4Br* D4Br* E4Br*~ A3Br*]

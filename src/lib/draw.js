@@ -150,9 +150,6 @@ export function drawToken(ctx, t, x, w, era) {
     else if (t.k === 'S') { y1 = yOf(4); y2 = yOf(5) }
     else { y1 = yOf(3); y2 = yOf(4) }
     ctx.fillRect(cx - rw / 2, y1, rw, y2 - y1)
-    if (t.k === 'M') { // minim rest: small flag
-      ctx.fillRect(cx - rw / 2, y1, 3.5, 1.6)
-    }
   } else {
     const cy = yOf(t.y ?? 4)
     const h = SP * 0.98

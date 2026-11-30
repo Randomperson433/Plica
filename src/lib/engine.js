@@ -46,6 +46,16 @@ export function parse(tokens, mens, opts = {}) {
     if (opts.lenient && !/syncopation|do not fill|end on a whole|begins in the middle|stray|two dots|rest cannot/.test(reason)) { leniency = { ok: 'soft', reason, at }; return null }
     return hardFail(reason, at)
   }
+  // opts.colorImperfect (Machaut's red): coloration means "imperfect", so a
+  // colored value that is already imperfect keeps its value
+  if (opts.colorImperfect) {
+    const red = tokens.map(t => t.col && !isPerfectLevel(t.k, mens))
+    if (red.some(Boolean)) {
+      const res = parse(tokens.map((t, i) => red[i] ? { ...t, col: false } : t), mens, { ...opts, colorImperfect: false })
+      if (res.vals) red.forEach((r, i) => { if (r) res.why[i] = [res.why[i], 'colored: already imperfect, so the red changes nothing'].filter(Boolean).join('; ') })
+      return res
+    }
+  }
   const st = tokens.map(t => {
     const base = baseTicks(t.k, mens)
     const s = { val: base, imp: 0, alt: false, why: [] }

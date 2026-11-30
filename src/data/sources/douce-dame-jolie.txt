@@ -4,7 +4,7 @@ genre: Virelai
 source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 482v
 credit: Image: Source gallica.bnf.fr / BnF.
 mensuration: C    # tempus imperfectum, prolatio minor (2/4 at 1:4)
-checked: no       # Nic's reading (Vg), matches MS A note for note; rhythm from the rules engine
+checked: no       # reading matches MS A note for note; rhythm from the rules engine
 
 [excerpt]
 voice: Cantus

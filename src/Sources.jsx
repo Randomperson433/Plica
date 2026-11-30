@@ -80,8 +80,6 @@ function LigatureStep({ ligs, onDone, stepNo }) {
   )
 }
 
-const SIGN_CHAR = { O: 'O', C: 'C', Od: '⊙', Cd: 'C·' }
-
 // Step 0: name the mensuration from the notes (optional)
 function MensurationStep({ mens, onDone }) {
   const [chosen, setChosen] = useState(null)
@@ -97,7 +95,7 @@ function MensurationStep({ mens, onDone }) {
           if (chosen) cls += m === right ? ' opt-right' : m === chosen ? ' opt-wrong' : ' opt-dim'
           return (
             <button key={m.id} className={cls} disabled={!!chosen} onClick={() => setChosen(m)}>
-              <span className="opt-with-sign"><span className="opt-sign"><Glyph t={{ type: 'sign', sign: m.sign }} /></span><span>{rich(`${m.name} (${SIGN_CHAR[m.id]})`)}</span></span>
+              <span className="opt-with-sign"><span className="opt-sign"><Glyph t={{ type: 'sign', sign: m.sign }} /></span><span>{m.name}</span></span>
             </button>
           )
         })}
@@ -123,7 +121,7 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   if (step === 'mens') {
     return (
       <div className="card">
-        <div className="qtag">{q.tag}</div>
+        <div className="piece-tag">{q.tag}</div>
         {q.image}
         <div className="figure"><q.Staff /></div>
         <MensurationStep mens={q.mens} onDone={advance} />
@@ -134,7 +132,7 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   if (step === 'lig') {
     return (
       <div className="card">
-        <div className="qtag">{q.tag}</div>
+        <div className="piece-tag">{q.tag}</div>
         {q.image}
         <LigatureStep ligs={ligs} stepNo={stepNo} onDone={advance} />
       </div>
@@ -142,7 +140,7 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   }
   return (
     <TranscribeQuestion
-      q={{ ...q, kind: 'transcribe', tag: steps.length > 1 ? `${q.tag} · step ${stepNo}` : q.tag, prompt: q.prompt }}
+      q={{ ...q, kind: 'transcribe', tag: <><div className="piece-tag">{q.tag}</div>{steps.length > 1 && `Step ${stepNo} · Rhythm`}</>, prompt: q.prompt }}
       onAnswer={ok => onAnswer(ok && ligOk)} onNext={onNext} last={last} />
   )
 }
@@ -162,7 +160,7 @@ function question(piece, ex, findMens) {
   const tail = ' The staff below follows the manuscript note for note, with ligatures written out under brackets.'
   return {
     kind: 'custom', Component: SourceQuestion, era: piece.era, findMens, mens: piece.mens, Staff, lines,
-    tag: `${piece.composer} · ${piece.title} · ${ex.voice}`,
+    tag: `${piece.composer} – ${piece.title} (${ex.voice})`,
     prompt: <>{base} <span className="given">Mensuration: {rich(piece.mens.label)}.{tail}</span></>,
     image: <ManuscriptImage src={ex.image} link={ex.link} credit={piece.source} />,
     tokens: ex.tokens, prefix, answer, locked: ex.unscored,

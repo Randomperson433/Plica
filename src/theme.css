@@ -66,6 +66,8 @@ a { color: inherit; }
 
 /* ── Cards, questions ── */
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; }
+.piece-tag { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); margin-bottom: 10px; }
+.qtag .piece-tag { margin-bottom: 6px; }
 .qtag { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
 .prompt { font-family: var(--serif); font-size: 22px; line-height: 1.35; margin-bottom: 20px; }
 .given { display: block; font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
@@ -152,7 +154,8 @@ a { color: inherit; }
 .mv-rest { display: inline-flex; align-items: center; font-family: var(--music); font-size: 26px; line-height: 1; }
 .mv-rdot { font-family: var(--sans); font-size: 18px; font-weight: 700; }
 .mv-trip { font-family: var(--serif); font-style: italic; font-size: 11px; fill: var(--accent); }
-.sg { display: inline-block; width: 0.95em; height: 1.05em; vertical-align: -0.2em; margin: 0 0.04em; }
+.sg { display: inline-block; font-family: var(--music); font-style: normal; font-weight: 400; font-size: 1.85em; line-height: 0; vertical-align: -0.31em; margin: 0 0.03em; }
+.sg-drawn { width: 0.95em; height: 1.05em; vertical-align: -0.2em; }
 .mv-text { font-family: var(--sans); font-size: 14px; }
 
 .why { list-style: none; padding: 0; margin: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }
