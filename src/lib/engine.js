@@ -194,6 +194,10 @@ export function parse(tokens, mens, opts = {}) {
           // partial imperfection of a larger note before is a last resort:
           // imperfect the next note a parte ante if it can be
           if (opts.partial && isBiggerNote(xi) && isLargeNote(yi) && canImp(yi)) { impY(yi); continue }
+          // real sources: a lone rest between two large notes belongs with the
+          // note after it, which it imperfects a parte ante (Machaut, Rose, liz:
+          // G | sb D, read G perfect, D imperfect)
+          if (opts.partial && u === 1 && items[0].length === 1 && tokens[items[0][0]].rest && isLargeNote(xi) && isLargeNote(yi) && canImp(yi)) { impY(yi); continue }
           if (!impX(xi)) {
             if (isBiggerNote(xi) && !opts.partial) { const f_ = fail('would need partial imperfection', xi); if (f_) return f_; continue span }
             if (xi >= 0 && !tokens[xi].rest && !tokens[xi].col && st[xi].imp === 0) { const f_ = fail('cannot imperfect', xi); if (f_) return f_; continue span }
