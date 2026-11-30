@@ -1,0 +1,17 @@
+title: De Fortune me doy pleindre
+composer: Guillaume de Machaut
+genre: Ballade (B23)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 465v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f952.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III), bars 1–16.
+mensuration: C        # tempus imperfectum, prolatio minor (2/4 at 1:4)
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: /sources/de-fortune-cantus.jpg
+# Bars 2–4: the ligature's two breves are syncopated across the barlines.
+# The dot after the C brevis near the end is a dot of addition.
+notes: D4Br sb [E4Br~ D4Br] C4Sb C4Sb B3Sb B3M A3Sb G3M A3L D4M C4M D4M B3M C#4 C4M D4M E4Sb D4Br D4Sb sb A4M G4M A4M F4M F4M E4M F4M D4M C#4 C4Br. B3M C4M
+then: D4M C4M D4M B3M
