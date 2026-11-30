@@ -38,6 +38,7 @@ level: Medium          # optional; otherwise set from the number of notes
 | `A3Br*` | a colored note (red in black notation, blackened in white) |
 | `[G3Sb F3Sb G3Br]` | a ligature (write the values the shape stands for) |
 | `A3Br~ G3Br` | `~` joins the note to the next in an oblique |
+| `G3Sb \| F3Sb` | an editor's tempus boundary: read like a dot of division, but not drawn. Use it only where the rules allow two readings and the edition settles it |
 
 If something can't be read, the page shows the error at the bottom of the
 "From the sources" screen while you're running `npm run dev`.

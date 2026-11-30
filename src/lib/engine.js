@@ -226,7 +226,7 @@ export function parse(tokens, mens, opts = {}) {
         const rb = bU % 3
         if (rb === 1 && !fallbackY()) { const f_ = fail('nothing to imperfect after the dot', yi); if (f_) return f_; continue span }
         if (rb === 2) {
-          if (single(items[u - 1]) && canAlterBefore) alter(items[u - 1])
+          if (items.length && single(items[items.length - 1]) && canAlterBefore) alter(items[items.length - 1])
           else { const f_ = fail('two units after a dot with nothing to alter', yi); if (f_) return f_; continue span }
         }
       }

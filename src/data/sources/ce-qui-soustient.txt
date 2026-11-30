@@ -3,7 +3,7 @@ composer: Guillaume de Machaut
 genre: Rondeau (R12)
 source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 478v
 link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f978.item
-credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III), bars 1–6.
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III): cantus bars 1–6, tenor complete.
 mensuration: O        # tempus perfectum, prolatio minor
 checked: yes
 
@@ -14,3 +14,21 @@ image: /sources/ce-qui-cantus.jpg
 # the flat drawn before the C brevis belongs to the B after it
 notes: [E4Sb~ D4Sb] E4Sb D4Sb. D4M C4Sb D4Br. D4M m m D4M E4Sb F4Sb. E4M D4Sb Bb3 C4Br B3Sb A3L D4Sb. C4M B3Sb A3Sb G3Sb F#3 F3Br sb A3Sb
 then: G3Br.
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/ce-qui-tenor.jpg
+# The whole tenor fits on this one staff (bars 1–17).
+# The thin strokes down from the first and last ligatures are their
+# cum proprietate stems (opening breves).
+# Bar 5: the semibrevis after the rest sits on the C line in MS A
+# (the same height as the C minima in bar 7); Schrade prints B.
+# Bar 6: "|" after the G is Schrade's tempus boundary. The written values allow
+# a second reading (A perfect, no alteration) that puts F against the cantus's G
+# on the downbeat of bar 7, so the edition's reading is used.
+# Bar 12: "|" after the A keeps it perfect, as Schrade has it: the F in the
+# next ligature is altered rather than both breves imperfected.
+# Bar 12: the dark stroke before the rest is the flat for the B after it.
+notes: Bb3 [B3Br A3Br G3L] [F3Br G3Br D3L] D3Br sb C4Sb A3Br G3Sb | F#3 F3Sb. E3M F3Sb G3Sb. C4M B3Sb [A3Sb G3Sb~ F3Br] G3Sb A3Br G3Sb D3L sb C3Sb C3Br sb G3Sb G3Br Bb3 sb B3Sb A3Br | C4Sb. B3M A3Sb [G3Sb~ F3Sb G3Br F3Br~ E3Br] D3Sb. A3M G3Sb F3Br E3Sb [D3Br C3L]
+level: Expert

@@ -5,7 +5,8 @@
 // Notes:  <pitch><value>   e.g. D4Sb  Bb3M  F#3Br  G3L
 // Rests:  br  l  sb  m     (lower case, no pitch)
 // Values: Mx (maxima)  L  Br  Sb  M
-// Extras: a trailing "." is a dot after the note; a trailing "*" makes it
+// Extras: "|" on its own is an editor's tempus boundary (not drawn);
+//         a trailing "." is a dot after the note; a trailing "*" makes it
 //         colored (red in black notation); "[" and "]" wrap a ligature; a
 //         trailing "~" joins a note to the next one in an oblique.
 import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
@@ -42,6 +43,14 @@ function parseNotes(str, clef) {
   let pending = null
   for (const raw of str.trim().split(/\s+/)) {
     let w = raw
+    // "|": an editor's tempus boundary after the previous note. The engine
+    // reads it like a dot of division, but nothing is drawn.
+    if (w === '|') {
+      const prev = out[out.length - 1]
+      if (!prev || prev.dot) throw new Error('"|" must follow an undotted note or rest')
+      prev.dot = true; prev.hiddenDot = true
+      continue
+    }
     const open = w.startsWith('['); if (open) { w = w.slice(1); inLig = true }
     const close = w.endsWith(']'); if (close) w = w.slice(0, -1)
     // a sign on its own (e.g. "Bb3"): drawn just before the next note or rest, where the scribe put it
@@ -164,7 +173,7 @@ export function parsePiece(text, fileName = '') {
         const keyAccs = (e.h.key ?? meta.key ?? '').split(/[\s,]+/).filter(Boolean).map(x => x.toUpperCase())
         if (t.acc && (t.acc === 'n' || !keyAccs.includes(t.pitch.replace(/-?\d+$/, '').toUpperCase()))) out.acc = t.acc
         if (t.rest) out.rest = true
-        if (t.dot) out.dot = true
+        if (t.dot && !t.hiddenDot) out.dot = true
         if (t.col) out.col = true
         if (t.preAcc) out.preAcc = t.preAcc
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
