@@ -1,3 +1,4 @@
+import { useEra } from './lib/era'
 import { useEffect, useRef, useState } from 'react'
 import { Shell, Runner, TranscribeQuestion, Glyph, Passage } from './components/ui'
 import { tokenName, paletteFor } from './lib/questions'
@@ -174,12 +175,18 @@ function question(piece, ex, findMens) {
 function readPref() { try { return localStorage.getItem('plica-find-mens') === '1' } catch { return false } }
 
 export default function Sources() {
+  const { era } = useEra()
   const [run, setRun] = useState(null)
   const [findMens, setFindMens] = useState(readPref)
   const toggle = v => { setFindMens(v); try { localStorage.setItem('plica-find-mens', v ? '1' : '0') } catch { /* storage unavailable */ } }
   return (
     <Shell title="From the sources" accent={ACCENT} onTitle={() => setRun(null)}>
-      {!run ? (
+      {era === 'white' && !run ? (
+        <>
+          <h1 className="game-title">From the sources</h1>
+          <p className="game-lede">White-notation sources are coming later, starting with Josquin. For now, switch to black notation at the top right for staves from Machaut and the Chantilly codex.</p>
+        </>
+      ) : !run ? (
         <>
           <h1 className="game-title">From the sources</h1>
           <p className="game-lede">Real staves from real manuscripts. Read the notation in the facsimile, expand any ligatures, and write out the rhythm.</p>

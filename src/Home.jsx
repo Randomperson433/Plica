@@ -69,6 +69,8 @@ const GAMES = [
 export default function Home() {
   const { era } = useEra()
   const navigate = useNavigate()
+  // white-notation sources come later (Josquin)
+  const shown = GAMES.filter(g => !(era === 'white' && g.id === 'sources'))
   return (
     <div className="home">
       <header className="home-head">
@@ -77,8 +79,8 @@ export default function Home() {
         <EraToggle />
       </header>
       <div className="home-grid">
-        {GAMES.map(g => (
-          <div key={g.id} className="home-card" style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
+        {shown.map((g, i) => (
+          <div key={g.id} className={`home-card${shown.length % 2 && i === shown.length - 1 ? ' home-wide' : ''}`} style={{ '--accent': g.accent }} onClick={() => navigate(g.path)}
             role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(g.path) }}>
             <div className="home-icon-wrap"><Icon kind={g.id} /></div>
             <div className="home-card-body">

@@ -203,7 +203,7 @@ export function parse(tokens, mens, opts = {}) {
           // before a larger note (a longa after semibreves under O), imperfecting
           // it would be partial imperfection; real sources alter the last
           // semibrevis instead (Machaut, Esperance: B m M S S S S L)
-          if (opts.partial && u >= 5 && isBiggerNote(yi) && Y && !Y.rest && !Y.col && single(items[u - 1])) { alter(items[u - 1]); continue }
+          if (opts.partial && u >= 5 && (isBiggerNote(xi) || isBiggerNote(yi)) && Y && !Y.rest && !Y.col && single(items[items.length - 1]) && canAlterBefore) { alter(items[items.length - 1]); continue }
           if (!(canImp(xi) && canImp(yi))) { const f_ = fail('cannot imperfect on both sides', xi); if (f_) return f_; continue span }
           impX(xi); impY(yi)
         }
@@ -215,10 +215,10 @@ export function parse(tokens, mens, opts = {}) {
         // (Solage, Tres gentil cuer: S C | A B C | D C(altered) · S)
         if (opts.relaxed && aU === u && u >= 2 && !(X && X.col)) {
           const r0 = u % 3
-          const lastSingle = single(items[u - 1]) && canAlterBefore
+          const lastSingle = !!items.length && single(items[items.length - 1]) && canAlterBefore
           if (r0 === 1) { if (!impX(xi)) { const f_ = fail('dot of division with nothing to imperfect', xi); if (f_) return f_; continue span } }
-          else if (r0 === 2) { if (lastSingle) alter(items[u - 1]); else { const f_ = fail('two units before a dot with nothing to alter', xi); if (f_) return f_; continue span } }
-          else if (u >= 6 && lastSingle && impX(xi)) alter(items[u - 1])
+          else if (r0 === 2) { if (lastSingle) alter(items[items.length - 1]); else { const f_ = fail('two units before a dot with nothing to alter', xi); if (f_) return f_; continue span } }
+          else if (u >= 6 && lastSingle && impX(xi)) alter(items[items.length - 1])
           continue
         }
         if (aU > 1) { const f_ = fail('unsupported dot placement', xi); if (f_) return f_; continue span }

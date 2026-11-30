@@ -1,0 +1,16 @@
+title: Ce qui soustient moy
+composer: Guillaume de Machaut
+genre: Rondeau (R12)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 478v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f978.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III), bars 1–6.
+mensuration: O        # tempus perfectum, prolatio minor
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: /sources/ce-qui-cantus.jpg
+# the flat drawn before the C brevis belongs to the B after it
+notes: [E4Sb~ D4Sb] E4Sb D4Sb. D4M C4Sb D4Br. D4M m m D4M E4Sb F4Sb. E4M D4Sb Bb3 C4Br B3Sb A3L D4Sb. C4M B3Sb A3Sb G3Sb F#3 F3Br sb A3Sb
+then: G3Br.
