@@ -197,7 +197,7 @@ export function parse(tokens, mens, opts = {}) {
     if (mens.t === 2 && RANK[t.k] <= 1 && pos[i] % Bt !== 0) return fail('a brevis begins in the middle of a tempus', i)
     if ((mens.m || 2) === 2 && t.k === 'L' && pos[i] % Lt !== 0 && !opts.relaxed) return fail('a longa begins in the middle of a modus', i)
   }
-  if (acc % Bt !== 0) return fail('the passage does not end on a whole tempus')
+  if (acc % Bt !== 0 && !opts.relaxed) return fail('the passage does not end on a whole tempus')
   if (opts.wholeModus && acc % Lt !== 0) return fail('the passage does not end on a whole modus')
 
   // describe the untouched notes

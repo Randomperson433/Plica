@@ -1,0 +1,26 @@
+title: Dous viaire gracieus
+composer: Guillaume de Machaut
+genre: Rondeau
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A)
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f973.item
+credit: Image: Source gallica.bnf.fr / BnF. Encoding of the original notation: Karen Desmond, Measuring Polyphony (measuringpolyphony.org), CC BY 3.0.
+mensuration: O
+checked: no   # rhythm worked out by the rules engine; check against Ludwig or Schrade
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/214,218,2899,492/full/0/native.jpg
+notes: A3Br. B3Sb A3M G3M F3Sb G3Sb A3Br B3Sb A3Sb G3Br sb G4Sb F#4M E4M F4Sb sb [G3Sb F#3Sb] G3Sb A3Sb G3M A3M Bb3Sb D4M C4M B3M C4M D4Sb sb D4Sb G3Sb A3M G3Sb F3M B3L l
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/226,710,993,417/full/0/native.jpg
+notes: [F#3Br G3Br] A3Sb. [G3Sb F3Sb G3Br] F3Sb G3Br br
+
+[excerpt]
+voice: Tenor
+clef: C3
+image: https://gallica.bnf.fr/iiif/ark:/12148/btv1b84490444/f973/1243,718,1862,425/full/0/native.jpg
+notes: G4Sb F#4M E4M F4Sb D4Sb C4Br Bb3Sb A3Br m G3M G3Sb m A3M B3Sb [D4Sb C4Sb B3L] l

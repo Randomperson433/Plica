@@ -1,0 +1,196 @@
+// ─── Plain-text format for real-source excerpts ──────────────────────────────
+// One file per piece. Header lines (key: value), then one block per staff,
+// each starting with a line "[excerpt]". See src/data/sources/README.md.
+//
+// Notes:  <pitch><value>   e.g. D4Sb  Bb3M  F#3Br  G3L
+// Rests:  br  l  sb  m     (lower case, no pitch)
+// Values: Mx (maxima)  L  Br  Sb  M
+// Extras: a trailing "." is a dot after the note; a trailing "*" makes it
+//         colored (red in black notation); "[" and "]" wrap a ligature; a
+//         trailing "~" joins a note to the next one in an oblique.
+import { parse, TPM, baseTicks } from './engine.js'
+import { computeAnswer } from './ligature.js'
+
+const VAL = { L: 'L', Br: 'B', Sb: 'S', M: 'M', l: 'L', br: 'B', sb: 'S', m: 'M' }
+const LETTERS = 'cdefgab'
+
+export function mensFromCode(code, modus) {
+  const c = code.trim().replace('·', '.').replace('⊙', 'O.')
+  const t = c.startsWith('O') ? 3 : 2
+  const p = c.includes('.') ? 3 : 2
+  const m = /perf/i.test(modus || '') ? 3 : 2
+  const names = { '3,2': 'tempus perfectum, prolatio minor', '2,2': 'tempus imperfectum, prolatio minor', '3,3': 'tempus perfectum, prolatio maior', '2,3': 'tempus imperfectum, prolatio maior' }
+  return { m, t, p, sign: (t === 3 ? 'O' : 'C') + (p === 3 ? '.' : ''), name: names[`${t},${p}`] + (m === 3 ? ', modus perfectus' : '') }
+}
+
+function clefInfo(code) {
+  const m = /^([CFG])(\d)$/i.exec(code.trim())
+  if (!m) throw new Error(`clef "${code}": use C1–C5, F3–F5 or G1–G2`)
+  const shape = m[1].toUpperCase(), line = Number(m[2])
+  const ref = shape === 'C' ? 4 * 7 : shape === 'F' ? 3 * 7 + 3 : 4 * 7 + 4
+  return { shape, line, ref }
+}
+
+const diatonic = (letter, oct) => oct * 7 + LETTERS.indexOf(letter.toLowerCase())
+const yFor = (clef, d) => (5 - clef.line) * 2 - (d - clef.ref)
+
+function parseNotes(str, clef) {
+  const out = []
+  let inLig = false
+  for (const raw of str.trim().split(/\s+/)) {
+    let w = raw
+    const open = w.startsWith('['); if (open) { w = w.slice(1); inLig = true }
+    const close = w.endsWith(']'); if (close) w = w.slice(0, -1)
+    const m = /^(?:([A-Ga-g])([#b]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)(\.?)(\*?)(~?)$/.exec(w)
+    if (!m) throw new Error(`can't read "${raw}"`)
+    const [, letter, acc, oct, val, dot, col, obl] = m
+    const t = { k: VAL[val] }
+    if (!t.k) throw new Error(`"${raw}": maxima isn't supported yet`)
+    if (val[0] === val[0].toLowerCase() && val !== 'Mx') {
+      if (letter) throw new Error(`"${raw}": rests take no pitch (use lower case only)`)
+      t.rest = true
+    } else {
+      if (!letter) throw new Error(`"${raw}": notes need a pitch, e.g. D4${val}`)
+      t.d = diatonic(letter, Number(oct))
+      t.y = yFor(clef, t.d)
+      t.pitch = letter.toUpperCase() + (acc || '') + oct
+    }
+    if (dot) t.dot = true
+    if (col) t.col = true
+    if (obl) t.obl = true
+    if (inLig) t.inLig = true
+    if (open) t.ligStart = true
+    if (close) { t.ligEnd = true; inLig = false }
+    out.push(t)
+  }
+  return out
+}
+
+// Build a drawable ligature (same shape conventions as the Ligatures game) from
+// written values and pitches. Returns null if the shape can't be expressed.
+export function ligatureSpec(toks) {
+  const n = toks.length
+  if (n < 2) return null
+  const notes = toks.map((t, i) => ({ dy: i ? t.y - toks[i - 1].y : 0 }))
+  if (notes.slice(1).some(x => x.dy === 0)) return null
+  const v = toks.map(t => t.k).join('')
+  const spec = { notes, obliquePairs: [] }
+  toks.forEach((t, i) => { if (t.obl && i < n - 1) spec.obliquePairs.push([i, i + 1]) })
+  if (v[0] === 'S' && v[1] === 'S') spec.upStemFirst = true
+  else if (v[0] === 'B' && notes[1].dy > 0) spec.downStemFirstLeft = true
+  else if (v[0] === 'L' && notes[1].dy < 0) spec.downStemFirstLeft = true
+  const last = v[n - 1], lastDy = notes[n - 1].dy
+  const lastIsCop = spec.upStemFirst && n === 2
+  if (!lastIsCop && !spec.obliquePairs.some(p => p[1] === n - 1)) {
+    if (last === 'L' && lastDy < 0) spec.downStemLastRight = true
+    if (last === 'B' && lastDy > 0) {
+      spec.obliquePairs.push([n - 2, n - 1])
+      if (n === 2 && v[0] === 'B') spec.downStemFirstLeft = true
+    }
+  }
+  return computeAnswer(spec) === v ? spec : null
+}
+
+function header(lines) {
+  const h = {}
+  for (const l of lines) {
+    const m = /^([a-z]+):\s*(.*)$/i.exec(l)
+    if (m) h[m[1].toLowerCase()] = m[2].trim()
+  }
+  return h
+}
+
+export function parsePiece(text, fileName = '') {
+  const blocks = text.replace(/\r/g, '').split(/^\s*\[excerpt\]\s*$/m)
+  const strip = b => b.split('\n').map(l => l.replace(/\s+#.*$/, '').replace(/^#.*$/, '').trim()).filter(Boolean)
+  const meta = header(strip(blocks[0]))
+  const mens = mensFromCode(meta.mensuration || 'O', meta.modus)
+  const pieceId = fileName.replace(/^.*\//, '').replace(/\.txt$/, '')
+  const raw = blocks.slice(1).map((b, i) => {
+    const h = header(strip(b))
+    const clef = clefInfo(h.clef || meta.clef || 'C4')
+    const tokens = parseNotes(h.notes || '', clef)
+    const then = h.then ? parseNotes(h.then, clef) : []
+    return { i, h, clef, tokens, then, voice: h.voice || 'Cantus' }
+  })
+
+  // parse each voice as one continuous line
+  const byVoice = {}
+  raw.forEach(e => (byVoice[e.voice] ||= []).push(e))
+  const excerpts = []
+  const errors = []
+  for (const [voice, list] of Object.entries(byVoice)) {
+    const all = list.flatMap(e => e.tokens)
+    const tail = list[list.length - 1].then
+    const res = parse([...all, ...tail], mens, { relaxed: true })
+    if (!res.ok) { errors.push(`${pieceId} · ${voice}: ${res.reason} (note ${res.at + 1})`); continue }
+    const unit = baseTicks('B', mens)
+    let k = 0
+    list.forEach((e, si) => {
+      const n = e.tokens.length
+      const answer = res.vals.slice(k, k + n)
+      const why = res.why.slice(k, k + n)
+      const unscored = new Set()
+      const isLast = si === list.length - 1
+      const endTick = res.pos[k + n - 1] + res.vals[k + n - 1]
+      if (isLast && !tail.length && endTick % unit !== 0 && !e.tokens[n - 1].rest) {
+        unscored.add(n - 1)
+        why[n - 1] = 'not scored: its value depends on what comes after this staff'
+      }
+      // ligatures
+      const ligatures = []
+      let startIdx = -1
+      e.tokens.forEach((t, j) => {
+        if (t.ligStart) startIdx = j
+        if (t.ligEnd && startIdx >= 0) {
+          const notes = e.tokens.slice(startIdx, j + 1)
+          ligatures.push({ start: startIdx, end: j, spec: ligatureSpec(notes), values: notes.map(x => x.k) })
+          startIdx = -1
+        }
+      })
+      const tokens = e.tokens.map((t, j) => {
+        const lig = ligatures.find(L => j >= L.start && j <= L.end)
+        const out = { k: t.k, y: t.y }
+        if (t.rest) out.rest = true
+        if (t.dot) out.dot = true
+        if (t.col) out.col = true
+        if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
+        return out
+      })
+      excerpts.push({
+        id: `${pieceId}-${voice.toLowerCase().replace(/\W+/g, '-')}-${si + 1}`,
+        voice: voice + (list.length > 1 ? `, staff ${si + 1}` : ''),
+        level: e.h.level || (n <= 12 ? 'Medium' : 'Expert'),
+        image: e.h.image || meta.image,
+        link: e.h.link || meta.link,
+        clef: e.clef, key: (e.h.key ?? meta.key ?? '').trim(),
+        tokens, answer, why, unscored, ligatures,
+        pitches: e.tokens.map(t => t.pitch),
+      })
+      k += n
+    })
+  }
+  return {
+    id: pieceId,
+    title: meta.title || pieceId, composer: meta.composer || '', genre: meta.genre || '',
+    source: meta.source || '', credit: meta.credit || '', checked: /^y/i.test(meta.checked || ''),
+    era: /white/i.test(meta.notation || '') ? 'white' : 'black',
+    mens, excerpts, errors,
+  }
+}
+
+// key signature: "Bb" or "Bb Eb" → staff positions for the flats
+export function keyPositions(key, clef) {
+  if (!key) return []
+  return key.split(/[\s,]+/).filter(Boolean).map(k => {
+    const letter = k[0].toLowerCase(), acc = k.slice(1)
+    let best = null
+    for (let oct = 6; oct >= 1; oct--) {
+      const y = yFor(clef, diatonic(letter, oct))
+      if (y >= 0 && y <= 8) { best = y; break }
+    }
+    return { y: best ?? 4, acc: acc === '#' ? '♯' : '♭' }
+  })
+}
+
+export { TPM }

@@ -1,35 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './ligatura.css'
-import { renderLigatures } from './lib/ligature'
+import { renderLigatures, computeAnswer } from './lib/ligature'
 import { useEra } from './lib/era'
 import { Shell } from './components/ui'
 
 // ─── Answer computation ───────────────────────────────────────────────────────
-function computeAnswer(spec) {
-  const notes = spec.notes, n = notes.length
-  const oblFirst  = new Set((spec.obliquePairs||[]).map(p=>p[0]))
-  const oblSecond = new Set((spec.obliquePairs||[]).map(p=>p[1]))
-  const result = new Array(n).fill('B')
-  if (spec.upStemFirst) {
-    result[0]='S'; result[1]='S'
-    if (n>2 && !oblSecond.has(n-1)) result[n-1] = lastVal(n-1)
-    return result.join('')
-  }
-  if (oblFirst.has(0)) {
-    result[0] = spec.downStemFirstLeft ? 'B' : 'L'
-    result[1] = 'B'
-  } else {
-    const def = notes[1].dy > 0 ? 'L' : 'B'
-    result[0] = spec.downStemFirstLeft ? (def==='L' ? 'B' : 'L') : def
-  }
-  if (n>1 && !oblSecond.has(n-1)) result[n-1] = lastVal(n-1)
-  return result.join('')
-  function lastVal(i) {
-    if (spec.downStemLastRight) return 'L'
-    return notes[i].dy > 0 ? 'L' : 'B'
-  }
-}
-
 // ─── Random generation ────────────────────────────────────────────────────────
 function rInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)] }

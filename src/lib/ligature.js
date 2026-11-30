@@ -108,7 +108,8 @@ export function renderLigatures(canvas, specs, opts = {}) {
   const allMinY = Math.min(...layouts.map(l => l.minY))
   const allMaxY = Math.max(...layouts.map(l => l.maxY))
   const noteRange = allMaxY - allMinY
-  const PT = 7 * SP, PB = TAIL + 14, PL = 18, GAP = 22
+  const anyTail = specs.some(sp => sp.downStemFirstLeft || sp.downStemLastRight)
+  const PT = 7 * SP, PB = (anyTail || opts.uniformHeight !== false ? TAIL : 10) + 14, PL = 18, GAP = 22
   const totalNoteW = layouts.reduce((s, l) => s + l.noteW, 0) + GAP * (specs.length - 1)
   const cw = totalNoteW + PL * 2
   const ch = noteRange + H + PT + PB
@@ -131,4 +132,30 @@ export function renderLigatures(canvas, specs, opts = {}) {
     drawSpec(ctx, spec, curX, PT + (layouts[si].minY - allMinY), { hollow, color })
     curX += layouts[si].noteW + GAP
   })
+}
+
+// Values of a ligature's notes, read from its shape (same rules as the Ligatures game)
+export function computeAnswer(spec) {
+  const notes = spec.notes, n = notes.length
+  const oblFirst  = new Set((spec.obliquePairs||[]).map(p=>p[0]))
+  const oblSecond = new Set((spec.obliquePairs||[]).map(p=>p[1]))
+  const result = new Array(n).fill('B')
+  if (spec.upStemFirst) {
+    result[0]='S'; result[1]='S'
+    if (n>2 && !oblSecond.has(n-1)) result[n-1] = lastVal(n-1)
+    return result.join('')
+  }
+  if (oblFirst.has(0)) {
+    result[0] = spec.downStemFirstLeft ? 'B' : 'L'
+    result[1] = 'B'
+  } else {
+    const def = notes[1].dy > 0 ? 'L' : 'B'
+    result[0] = spec.downStemFirstLeft ? (def==='L' ? 'B' : 'L') : def
+  }
+  if (n>1 && !oblSecond.has(n-1)) result[n-1] = lastVal(n-1)
+  return result.join('')
+  function lastVal(i) {
+    if (spec.downStemLastRight) return 'L'
+    return notes[i].dy > 0 ? 'L' : 'B'
+  }
 }

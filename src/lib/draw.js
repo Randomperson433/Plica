@@ -19,6 +19,7 @@ export function glyphWidth(t) {
   if (t.type === 'letter') return 3.6 * SP
   if (t.type === 'square') return 3 * SP
   if (t.type === 'bar') return 1.2 * SP
+  if (t.type === 'key') return (0.9 * t.marks.length + 0.8) * SP
   if (t.type === 'gap') return 1.4 * SP
   let w = t.rest ? 1.5 * SP : t.k === 'L' ? 2.6 * SP : t.k === 'B' ? 2.4 * SP : 1.9 * SP
   if (t.dot) w += 0.8 * SP
@@ -141,16 +142,6 @@ export function drawToken(ctx, t, x, w, era) {
       if (t.caudata) line(ctx, cx, cy + h / 2, cx, cy + h / 2 + SP * 2.3, 1.4, color)
     }
   }
-  if (t.lig) {
-    // editorial ligature bracket, as in modern editions
-    const by = yOf(-5.5)
-    ctx.fillStyle = INK
-    const x0 = t.lig === 'start' ? cx - SP * 0.6 : x
-    const x1 = t.lig === 'end' ? cx + SP * 0.6 : x + w
-    ctx.fillRect(x0, by, x1 - x0, 1.2)
-    if (t.lig === 'start') ctx.fillRect(x0, by, 1.2, SP * 0.6)
-    if (t.lig === 'end') ctx.fillRect(x1 - 1.2, by, 1.2, SP * 0.6)
-  }
   if (t.dot) {
     const dy = t.rest ? yOf(3) : yOf(((t.y ?? 4) % 2 === 0) ? (t.y ?? 4) - 1 : (t.y ?? 4))
     ctx.fillStyle = INK
@@ -217,10 +208,16 @@ export function drawColumn(canvas, t, era, opts = {}) {
   const ctx = setupCanvas(canvas, w, COL_H)
   if (opts.staff) drawStaff(ctx, 0, w)
   if (t.type === 'sign') drawSign(ctx, t.sign, 0, w)
-  else if (t.type === 'clef') drawClef(ctx, 0, w)
+  else if (t.type === 'clef') drawClef(ctx, 0, w, t.pos ?? 2)
   else if (t.type === 'letter') drawLetter(ctx, t.text, 0, w)
   else if (t.type === 'square') drawSquare(ctx, t.strokes, 0, w)
   else if (t.type === 'bar') line(ctx, w / 2, STAFF_TOP, w / 2, STAFF_TOP + 4 * SP, 1, 'rgba(28,27,25,0.55)')
   else if (t.type === 'gap') { /* staff only */ }
+  else if (t.type === 'key') {
+    ctx.fillStyle = INK
+    ctx.font = `${SP * 1.9}px "Noto Music", "EB Garamond", serif`
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'
+    t.marks.forEach((mk, i) => ctx.fillText(mk.acc, SP * (0.8 + 0.9 * i), yOf(mk.y) + SP * 0.35))
+  }
   else drawToken(ctx, t, 0, w, era)
 }

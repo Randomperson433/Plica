@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { drawColumn, SP, STAFF_TOP, STAFF } from '../lib/draw'
+import { drawColumn, SP, STAFF_TOP, STAFF, yOf } from '../lib/draw'
 import { useEra, EraToggle } from '../lib/era'
 import { ModernValue, modernName } from '../lib/modern'
 import { richNode, rich } from './sign'
@@ -14,23 +14,24 @@ export function Glyph({ t, era, staff }) {
 }
 
 // ─── A staff of tokens, optionally with answer slots underneath ──────────────
-export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels }) {
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked }) {
   const { era: ctxEra } = useEra()
   const era = eraProp || ctxEra
   const cols = []
   prefix.forEach((t, i) => cols.push({ t, key: 'p' + i, idx: -1 }))
   cols.push({ t: { type: 'gap' }, key: 'g0', idx: -1 })
   tokens.forEach((t, i) => {
-    cols.push({ t, key: 't' + i, idx: i })
-    if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1 })
+    cols.push({ t, key: 't' + i, idx: i, lig: t.lig })
+    if (bars && bars.has(i)) cols.push({ t: { type: 'bar' }, key: 'b' + i, idx: -1, lig: t.lig === 'start' || t.lig === 'mid' ? 'mid' : null })
   })
   cols.push({ t: { type: 'gap' }, key: 'g1', idx: -1 })
   return (
     <div className="passage-wrap">
       <div className="passage">
         <div className="staff" style={{ top: STAFF_TOP - 0.5, height: 4 * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
-        {cols.map(({ t, key, idx }) => (
+        {cols.map(({ t, key, idx, lig }) => (
           <div className="pcol" key={key}>
+            {lig && <div className={`ligbar ligbar-${lig}`} style={{ top: yOf(-5.5) }} />}
             <Glyph t={t} era={era} />
             {slots && (
               idx >= 0 ? (
@@ -38,7 +39,7 @@ export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue,
                   value={slots[idx]}
                   rest={t.rest}
                   state={slotState?.[idx]}
-                  locked={t.rest}
+                  locked={locked ? locked[idx] : t.rest}
                   onDrop={v => onDropValue?.(idx, v)}
                   onClick={() => onSlotClick?.(idx)}
                 />
@@ -172,7 +173,9 @@ export function Runner({ total = 10, make, onExit, endNote }) {
       </div>
       {q.kind === 'mc'
         ? <MCQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />
-        : <TranscribeQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />}
+        : q.kind === 'custom'
+          ? <q.Component key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />
+          : <TranscribeQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />}
     </>
   )
 }
@@ -240,14 +243,15 @@ function MCQuestion({ q, onAnswer, onNext, last }) {
   )
 }
 
-function TranscribeQuestion({ q, onAnswer, onNext, last }) {
+export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
   const n = q.tokens.length
-  const [vals, setVals] = useState(() => q.tokens.map((t, k) => (t.rest ? q.answer[k] : null)))
+  const isLocked = k => !!(q.tokens[k].rest || q.locked?.has(k))
+  const [vals, setVals] = useState(() => q.tokens.map((t, k) => (isLocked(k) ? q.answer[k] : null)))
   const [sel, setSel] = useState(null)
   const [checked, setChecked] = useState(false)
   useEnterToContinue(checked, onNext)
 
-  const firstEmpty = vals.findIndex((v, k) => v == null && !q.tokens[k].rest)
+  const firstEmpty = vals.findIndex((v, k) => v == null && !isLocked(k))
   const place = (k, v) => { if (checked) return; setVals(a => { const b = [...a]; b[k] = v; return b }) }
   const onSlotClick = k => {
     if (checked) return
@@ -265,7 +269,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
     if (checked) return
     const key = e => {
       if (e.key === 'Backspace') {
-        const last = [...vals.keys()].reverse().find(k => vals[k] != null && !q.tokens[k].rest)
+        const last = [...vals.keys()].reverse().find(k => vals[k] != null && !isLocked(k))
         if (last != null) place(last, null)
       } else if (e.key === 'Enter' && complete) check()
       else {
@@ -292,6 +296,7 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
           onSlotClick={onSlotClick}
           bars={checked ? q.bars : null}
           era={q.era}
+          locked={q.tokens.map((_, k) => isLocked(k))}
         />
       </div>
       {!checked && (
@@ -302,14 +307,14 @@ function TranscribeQuestion({ q, onAnswer, onNext, last }) {
           </div>
           <div className="row">
             <button className="btn" disabled={!complete} onClick={check}>Check</button>
-            <button className="btn btn-ghost" onClick={() => setVals(q.tokens.map((t, k) => (t.rest ? q.answer[k] : null)))}>Clear</button>
+            <button className="btn btn-ghost" onClick={() => setVals(q.tokens.map((t, k) => (isLocked(k) ? q.answer[k] : null)))}>Clear</button>
           </div>
         </>
       )}
       {checked && (
         <div className="after">
           <div className={`verdict ${right.every(Boolean) ? 'v-ok' : 'v-no'}`}>
-            {right.every(Boolean) ? 'Correct.' : `${right.filter((r, k) => !r && !q.tokens[k].rest).length} of ${n - q.tokens.filter(t => t.rest).length} notes need another look.`}
+            {right.every(Boolean) ? 'Correct.' : `${right.filter((r, k) => !r && !isLocked(k)).length} of ${n - q.tokens.filter((_, k) => isLocked(k)).length} notes need another look.`}
           </div>
           <ol className="why">
             {q.tokens.map((t, k) => (right[k] && /^(regular value|rest: fixed value)$/.test(q.why[k])) ? null : (
