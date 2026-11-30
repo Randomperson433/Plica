@@ -68,7 +68,8 @@ export function parse(tokens, mens, opts = {}) {
     if (t.rest) s.why.push('rest: fixed value')
     return s
   })
-  if (tokens.some(t => t.dot && t.rest)) return fail('a rest cannot take a dot of perfection or addition')
+  // real sources: a dot after a rest can only be a dot of division
+  if (!opts.relaxed && tokens.some(t => t.dot && t.rest)) return fail('a rest cannot take a dot of perfection or addition')
   const dotUsed = tokens.map(t => !t.dot)
   if (opts.relaxed) {
     tokens.forEach((t, i) => {

@@ -1,0 +1,39 @@
+title: Amours me fait desirer
+composer: Guillaume de Machaut
+genre: Ballade (B19)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 463v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f948.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III): cantus bars 1–12, the whole tenor.
+mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C3
+image: /sources/amours-me-fait-cantus.jpg
+# scribal sharps and flats stand a little before their notes.
+# Bar 7: the dot after the rest is a dot of division.
+# Bar 11: Schrade dots the two minims (B. c); MS A writes them plain.
+notes: G3Sb C#4 C4Br D4Sb G4M F4M E4M F4M E4M D4M E4M D4Sb C4M Bb3 C4M B3M A3M B3M G3Sb sb [B3Sb~ A3Sb] G3Sb B3M A3M B3M G3M F#3 F3Br sb. G3Sb B3Sb C#4 C4Br D4Sb E4Sb E4M D4Sb C4M D4Sb sb B3M C4M D4Br
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/amours-me-fait-tenor-1.jpg
+# the dot after the two minims in bar 9 is a dot of division
+notes: Bb3 [B3Sb A3Sb~ G3Br.] B3Sb C4M B3M A3M G3M F3Sb G3Br B3M C4M D4Sb C4Sb D4Sb E4M D4M C4M B3M A3Br D4Sb D4M C4M D4M B3M A3Br G3M A3M. B3Sb A3Br
+level: Expert
+
+[excerpt]
+voice: Tenor
+clef: C5
+image: /sources/amours-me-fait-tenor-2.jpg
+# The scribe changes clef here (the pale C on the top line). After the first
+# ending a stroke marks the second ending; the dark note just after it, with
+# an erasure above, isn't in Schrade and is left out. The tall "b" signs are
+# flats for the B and the E that follow.
+# "|" after the first-ending D: the second ending starts a fresh tempus.
+# "|" after the first B: Schrade keeps it perfect and imperfects the E
+# after the C instead, which keeps the tenor in step with the cantus.
+notes: G3Sb A3M G3Sb D3M D3Br | G3Sb A3M G3Sb D3M Bb2 [D3Sb C3Sb~ B2Br] | Eb3 C3Sb E3Br [D3Sb C3Sb~ B2Br]
+level: Expert
