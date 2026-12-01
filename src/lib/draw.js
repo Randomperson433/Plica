@@ -211,6 +211,16 @@ function body(ctx, shape, cx, cy, w, h, fill, color) {
   ctx.fill('evenodd')
 }
 
+// A stem growing out of a side of a brevis-shaped body, flush with that
+// side: on a void (white) note it continues the hairline side exactly.
+function stem(ctx, edgeX, cy, len, side, fill, color) {
+  // outer edge flush with the body; a void note's stem a hair wider than its 1.1 side
+  const w = fill ? 1.6 : 1.35
+  const x = side === 'right' ? edgeX - w : edgeX
+  ctx.fillStyle = color
+  ctx.fillRect(x, Math.min(cy, cy + len), w, Math.abs(len))
+}
+
 function line(ctx, x1, y1, x2, y2, lw, color) {
   ctx.strokeStyle = color; ctx.lineWidth = lw
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
@@ -245,11 +255,10 @@ export function drawToken(ctx, t, x, w, era) {
         // two strokes in the plica's direction: the right one longer on a longa, the left one on a brevis
         const dir = t.plica === 'up' ? -1 : 1
         const long = SP * 2.4, short = SP * 1.5
-        const lx = cx - bw / 2 + 0.9, rx = cx + bw / 2 - 0.9
         const [ll, rl] = t.k === 'B' ? [long, short] : [short, long]
-        line(ctx, lx, cy, lx, cy + dir * ll, 1.5, color)
-        line(ctx, rx, cy, rx, cy + dir * rl, 1.5, color)
-      } else if (t.k === 'L' || t.k === 'X') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
+        stem(ctx, cx - bw / 2, cy, dir * ll, 'left', fill, color)
+        stem(ctx, cx + bw / 2, cy, dir * rl, 'right', fill, color)
+      } else if (t.k === 'L' || t.k === 'X') stem(ctx, cx + bw / 2, cy, SP * 2.6, 'right', fill, color)
     } else {
       const dw = SP * 0.95
       body(ctx, 'diamond', cx, cy, dw, h * 1.05, fill, color)

@@ -31,7 +31,8 @@ function NoteGlyph({ k, x, y, red, hollow, s = 1 }) {
     const bw = k === 'X' ? w * 2 : w
     return <g>
       <rect x={x - bw / 2} y={y - h / 2} width={bw} height={h} fill={fill} stroke={col} strokeWidth={sw} />
-      {k !== 'B' && <line x1={x + bw / 2 - 0.8} y1={y} x2={x + bw / 2 - 0.8} y2={y + 30 * s} stroke={col} strokeWidth={1.6} />}
+      {/* the stem continues the right side: on a void note the outline is centred on the edge */}
+      {k !== 'B' && <line x1={solid ? x + bw / 2 - 0.8 : x + bw / 2} y1={y} x2={solid ? x + bw / 2 - 0.8 : x + bw / 2} y2={y + 30 * s} stroke={col} strokeWidth={1.6} />}
     </g>
   }
   const d = `M${x},${y - h * 0.62} L${x + w * 0.45},${y} L${x},${y + h * 0.62} L${x - w * 0.45},${y} Z`
