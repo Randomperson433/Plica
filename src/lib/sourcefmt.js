@@ -4,7 +4,7 @@
 //
 // Notes:  <pitch><value>   e.g. D4Sb  Bb3M  F#3Br  G3L
 // Rests:  br  l  sb  m     (lower case, no pitch)
-// Values: Mx (maxima)  L  Br  Sb  M
+// Values: Mx (maxima)  L  Br  Sb  M  Sm (semiminima); rests l br sb m sm
 // Extras: "|" on its own is an editor's tempus boundary (not drawn);
 //         a trailing "." is a dot after the note; a trailing "*" makes it
 //         colored (red in black notation); "[" and "]" wrap a ligature; a
@@ -14,18 +14,22 @@
 import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
 import { computeAnswer } from './ligature.js'
 
-const VAL = { Mx: 'X', L: 'L', Br: 'B', Sb: 'S', M: 'M', l: 'L', br: 'B', sb: 'S', m: 'M' }
+const VAL = { Mx: 'X', L: 'L', Br: 'B', Sb: 'S', Sm: 'SM', M: 'M', l: 'L', br: 'B', sb: 'S', sm: 'SM', m: 'M' }
 const LETTERS = 'cdefgab'
 
+// A stroke (C|, O|, or ¢ / ⦶) is diminution: a tempo sign. The note values
+// and the 1:4 transcription are the same as without it.
 export function mensFromCode(code, modus) {
-  const c = code.trim().replace('·', '.').replace('⊙', 'O.')
+  const c = code.trim().replace('·', '.').replace('⊙', 'O.').replace('¢', 'C|').replace('⦶', 'O|')
   const t = c.startsWith('O') ? 3 : 2
   const p = c.includes('.') ? 3 : 2
+  const cut = c.includes('|')
   const m = /perf/i.test(modus || '') ? 3 : 2
   const names = { '3,2': 'tempus perfectum, prolatio minor', '2,2': 'tempus imperfectum, prolatio minor', '3,3': 'tempus perfectum, prolatio maior', '2,3': 'tempus imperfectum, prolatio maior' }
-  const symbol = { '3,2': 'O', '2,2': 'C', '3,3': '⊙', '2,3': 'C·' }[`${t},${p}`]
-  const name = names[`${t},${p}`]
-  return { m, t, p, sign: (t === 3 ? 'O' : 'C') + (p === 3 ? '.' : ''), symbol, name, label: `${name} (${symbol})${m === 3 ? ', modus perfectus' : ''}` }
+  const symbol = cut ? { '3,2': '⦶', '2,2': '¢' }[`${t},${p}`] : { '3,2': 'O', '2,2': 'C', '3,3': '⊙', '2,3': 'C·' }[`${t},${p}`]
+  if (!symbol) throw new Error(`mensuration "${code}": a stroke only goes with O or C here`)
+  const name = names[`${t},${p}`] + (cut ? ', diminished' : '')
+  return { m, t, p, cut, sign: (t === 3 ? 'O' : 'C') + (p === 3 ? '.' : '') + (cut ? '|' : ''), symbol, name, label: `${name} (${symbol})${m === 3 ? ', modus perfectus' : ''}` }
 }
 
 function clefInfo(code, lines = 5) {
@@ -58,7 +62,7 @@ function parseNotes(str, clef) {
     // a sign on its own (e.g. "Bb3"): drawn just before the next note or rest, where the scribe put it
     const lone = /^([A-Ga-g])([#bn])(-?\d)$/.exec(w)
     if (lone) { pending = { acc: lone[2], y: yFor(clef, diatonic(lone[1], Number(lone[3]))) }; continue }
-    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)([\^_]?)(\.?)(\*?)(~?)$/.exec(w)
+    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|Sm|sm|L|l|M|m)([\^_]?)(\.?)(\*?)(~?)$/.exec(w)
     if (!m) throw new Error(`can't read "${raw}"`)
     const [, letter, acc, oct, val, plica, dot, col, obl] = m
     const t = { k: VAL[val] }
@@ -127,6 +131,7 @@ export function parsePiece(text, fileName = '') {
   const strip = b => b.split('\n').map(l => l.replace(/\s+#.*$/, '').replace(/^#.*$/, '').trim()).filter(Boolean)
   const meta = header(strip(blocks[0]))
   const mens = mensFromCode(meta.mensuration || 'O', meta.modus)
+  const era = /white/i.test(meta.notation || '') ? 'white' : 'black'
   const pieceId = fileName.replace(/^.*\//, '').replace(/\.txt$/, '')
   const raw = blocks.slice(1).map((b, i) => {
     const h = header(strip(b))
@@ -189,10 +194,11 @@ export function parsePiece(text, fileName = '') {
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
         return out
       })
-      const difficulty = rateExcerpt(e.tokens, answer, why, res.pos.slice(k, k + n), mens, ligatures)
+      const difficulty = rateExcerpt(e.tokens, answer, why, res.pos.slice(k, k + n), mens, ligatures, era)
       excerpts.push({
         id: `${pieceId}-${voice.toLowerCase().replace(/\W+/g, '-')}-${si + 1}`,
         voice: voice + (list.length > 1 ? `, staff ${si + 1}` : ''),
+        first: si === 0,
         level: difficulty.label, difficulty,
         image: e.h.image || meta.image,
         link: e.h.link || meta.link,
@@ -207,7 +213,8 @@ export function parsePiece(text, fileName = '') {
     id: pieceId,
     title: meta.title || pieceId, composer: meta.composer || '', genre: meta.genre || '',
     source: meta.source || '', credit: meta.credit || '', checked: /^y/i.test(meta.checked || ''),
-    era: /white/i.test(meta.notation || '') ? 'white' : 'black',
+    era,
+    draft: /^y/i.test(meta.draft || ''),
     mens, excerpts, errors,
   }
 }
@@ -216,7 +223,7 @@ export function parsePiece(text, fileName = '') {
 // Rated from what the staff actually asks of the reader: ligatures, context
 // rules, coloration, syncopation, dots, plicae, mensuration and length.
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert']
-export function rateExcerpt(tokens, answer, why, pos, mens, ligatures) {
+export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'black') {
   const Bt = baseTicks('B', mens), St = baseTicks('S', mens)
   const count = re => why.filter(w => re.test(w || '')).length
   const notes = tokens.filter(t => !t.rest).length
@@ -224,7 +231,14 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures) {
   const hardLig = ligatures.filter(L => L.values.length >= 3 || L.values.includes('L') || (L.spec && L.spec.obliquePairs?.length)).length
   const imp = count(/imperfected/), alt = count(/altered/)
   const colored = tokens.filter(t => t.col).length
-  const dots = tokens.filter(t => t.dot && !t.hiddenDot).length
+  const shown = tokens.map(t => t.dot && !t.hiddenDot)
+  // dots of addition (dotted minims in white notation) are routine; dots of division are not
+  const addDots = shown.filter((d, j) => d && /dot of addition/.test(why[j] || '')).length
+  const dots = shown.filter(Boolean).length - addDots
+  // in black notation any dot needs working out; in white notation a dot of
+  // addition (the dotted minim) is routine
+  const hardDots = era === 'white' ? dots : dots + addDots
+  const semi = tokens.filter(t => t.k === 'SM').length
   const plica = tokens.filter(t => t.plica).length
   let sync = 0
   tokens.forEach((t, j) => {
@@ -235,8 +249,8 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures) {
   // events per staff, damped for length so a long easy staff doesn't outrank
   // a short hard one; then fixed costs for the kinds of reading involved
   const events = ligatures.length * 0.8 + hardLig * 0.8 + ligNotes * 0.15 + imp * 0.9 + alt * 1.3 +
-    Math.min(colored, 8) * 0.4 + Math.min(sync, 8) * 0.6 + dots * 0.8 + plica * 1.5
-  const kinds = (colored ? 3 : 0) + (sync ? 2 : 0) + (plica ? 1.5 : 0) + (dots ? 1 : 0) +
+    Math.min(colored, 8) * 0.4 + Math.min(sync, 8) * 0.6 + hardDots * 0.8 + (era === 'white' ? addDots * 0.25 : 0) + plica * 1.5
+  const kinds = (colored ? 3 : 0) + (sync ? 2 : 0) + (plica ? 1.5 : 0) + (hardDots ? 1 : 0) +
     (mens.p === 3 ? 1.5 : 0) + ((mens.m || 2) === 3 ? 2 : 0)
   const score = events / Math.sqrt(Math.max(1, notes / 14)) + kinds + Math.min(notes, 40) / 20
   const reasons = []
@@ -245,6 +259,8 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures) {
   if (colored) reasons.push('coloration')
   if (sync) reasons.push('syncopation')
   if (dots) reasons.push(`dot${dots > 1 ? 's' : ''} of division`)
+  if (addDots) reasons.push(`dot${addDots > 1 ? 's' : ''} of addition`)
+  if (semi) reasons.push('semiminimae')
   if (plica) reasons.push('plica')
   if ((mens.m || 2) === 3) reasons.push('perfect modus')
   if (mens.p === 3) reasons.push('major prolation')

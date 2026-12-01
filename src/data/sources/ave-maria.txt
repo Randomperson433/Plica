@@ -1,0 +1,42 @@
+title: Ave Maria … virgo serena
+composer: Josquin des Prez
+genre: Motet
+source: Motetti A (Venice: Petrucci, 1502), no. 2
+credit: Rhythm from the Josquin Research Project (NJE 23.6), opening bars of each voice.
+mensuration: C|       # cut C: tempus imperfectum, prolatio minor, diminished (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Fallback if Motetti A is hard to get: Munich, BSB, Mus. ms. 3154, ff. 147v–148.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/ave-maria-superius.jpg
+# JRP bars 1–12
+notes: G4Sb C5Br C5Sb D5Sb E5Sb C5Br br br br C5Sb. B4M A4Sb G4Sb A4M G4M C5Sb. B4Sm A4Sm B4Sb C5Br
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/ave-maria-altus.jpg
+# JRP bars 1–14
+notes: br br G3Sb C4Br C4Sb D4Sb E4Sb C4Br br br br C4Sb. B3M A3Sb G3Sb A3M. G3Sm C4Sb. B3Sm A3Sm B3Sb C4Br
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/ave-maria-tenor.jpg
+# JRP bars 1–16
+notes: br br br br G3Sb C4Br C4Sb D4Sb E4Sb C4Br br br br C4Sb. B3M A3Sb G3Sb A3M G3M C4Sb. B3Sm A3Sm B3Sb C4Br
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+image: /sources/ave-maria-bassus.jpg
+# JRP bars 1–17
+notes: br br br br br br G2Sb C3Br C3Sb D3Sb E3Sb C3Br br br br C3Sb. B2M A2Sb G2Sb A2Sb. B2M C3Br

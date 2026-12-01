@@ -1,0 +1,41 @@
+title: Bergerette savoyenne
+composer: Josquin des Prez
+genre: Chanson
+source: Harmonice musices Odhecaton A (Venice: Petrucci, 1501), no. 10
+credit: Rhythm from the Josquin Research Project (NJE 28.6), opening bars of each voice.
+mensuration: C|       # cut C: tempus imperfectum, prolatio minor, diminished (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/bergerette-savoyenne-superius.jpg
+# JRP bars 1–11
+notes: br br br br br br C5Br D5Sb E5Sb E5Sb E5M E5M. D5Sm C5Sb B4Sm A4Sm B4Br
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/bergerette-savoyenne-altus.jpg
+# JRP bars 1–8
+notes: C4Br D4Sb E4Sb E4Sb E4M E4M. D4Sm C4Sb B3Sm A3Sm B3Sb m C4M. D4Sm E4Sm F4Sm G4M C4M G4Sm F4Sm E4Sm D4Sm C4Sb G3M B3M A3Sb
+
+[excerpt]
+voice: Tenor
+clef: C3           # provisional
+image: /sources/bergerette-savoyenne-tenor.jpg
+# JRP bars 1–11
+notes: br br br C4Br D4Sb E4Sb E4Sb E4M E4M. D4Sm C4Sb B3Sm A3Sm B3Sb m C4M. D4Sm E4Sm F4Sm G4M C4M G4Sm F4Sm E4Sm D4Sm C4M. B3Sm D4Br
+
+[excerpt]
+voice: Bassus
+clef: F3           # provisional
+image: /sources/bergerette-savoyenne-bassus.jpg
+# JRP bars 1–7
+notes: C4Br B3Sb C4Sb A3Sb G3M C4M. B3Sm A3Sm G3Sm A3Sb G3Sb. E3M A3M G3M. F3Sm E3Sm D3Sm C3Br

@@ -1,0 +1,28 @@
+title: Missa L’homme armé super voces musicales
+composer: Josquin des Prez
+genre: Mass · Kyrie I
+source: Vatican City, Biblioteca Apostolica Vaticana, Cappella Sistina 197
+credit: Rhythm from the Josquin Research Project (NJE 6.3), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# JRP names CS 197 as its source (the earliest copy, c. 1492–95). The altus is left out: it has fusae, which Plica doesn’t read yet. The tenor is in ⊙ against O in the other voices.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/lhomme-arme-super-voces-superius.jpg
+# JRP bars 1–7
+notes: br br D4Sb D4M G4Sb G4M F4M E4Sb D4M E4Sb D4Sb m A4M A4M D4M m A4Sb A4M A4M. G4Sm A4M G4M. F4Sm E4Sm D4Sm E4Sm D4Sm E4M
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+image: /sources/lhomme-arme-super-voces-bassus.jpg
+# JRP bars 1–7
+notes: D3Br G3Br G3Sb F3M G3M. F3Sm E3Sm D3Sm E3Sb D3M A3Sb F3M G3M A3M D3M G3M F3M D3Sb G3M F3M D3M. C3Sm D3Sm E3Sm F3Sm D3Sm E3M A2M C3M. D3Sm E3M A2Sb

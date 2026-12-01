@@ -2,8 +2,8 @@
 // Durations are integer "ticks": 1 minim = TPM ticks, so that colored values
 // (two thirds of a minim, four thirds of a minim …) stay whole numbers.
 //
-// A token is { k: 'L'|'B'|'S'|'M', rest?, dot?, col?, y? }
-//   k    note kind (longa, brevis, semibrevis, minima)
+// A token is { k: 'L'|'B'|'S'|'M'|'SM', rest?, dot?, col?, y? }
+//   k    note kind (longa, brevis, semibrevis, minima, semiminima)
 //   rest true if it is a rest of that value
 //   dot  a punctus written after the token
 //   col  colored (red in black notation, blackened in white notation)
@@ -19,15 +19,16 @@
 // ever ask questions with one defensible answer.
 
 export const TPM = 36
-export const RANK = { X: -1, L: 0, B: 1, S: 2, M: 3 }
+export const RANK = { X: -1, L: 0, B: 1, S: 2, M: 3, SM: 4 }
 const KIND_AT = ['L', 'B', 'S', 'M']
-export const NAME = { X: 'maxima', L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima' }
-export const PLURAL = { X: 'maximae', L: 'longae', B: 'breves', S: 'semibreves', M: 'minimae' }
-export const ABBR = { L: 'L', B: 'B', S: 'S', M: 'M' }
+export const NAME = { X: 'maxima', L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima', SM: 'semiminima' }
+export const PLURAL = { X: 'maximae', L: 'longae', B: 'breves', S: 'semibreves', M: 'minimae', SM: 'semiminimae' }
+export const ABBR = { L: 'L', B: 'B', S: 'S', M: 'M', SM: 'Sm' }
 
 export function baseTicks(kind, mens) {
   const M = TPM, S = mens.p * M, B = mens.t * S, L = (mens.m || 2) * B
-  return { X: 2 * L, L, B, S, M }[kind] // maximodus is always imperfect here
+  // the semiminima is always half a minim (white notation's blackened minim)
+  return { X: 2 * L, L, B, S, M, SM: M / 2 }[kind] // maximodus is always imperfect here
 }
 
 // Is the note's own level of division ternary?

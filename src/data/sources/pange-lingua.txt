@@ -1,0 +1,42 @@
+title: Missa Pange lingua
+composer: Josquin des Prez
+genre: Mass · Kyrie I
+source: Missae tredecim (Nuremberg: Grapheus for Ott, 1539). Munich, Bayerische Staatsbibliothek, 4 Mus.pr. 159#Beibd.1
+credit: Rhythm from the Josquin Research Project (NJE 4.3), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# The first print. JRP doesn’t name its source, so check the facsimile against these notes for variants.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/pange-lingua-superius.jpg
+# JRP bars 1–10
+notes: br br br br E4Sb E4Sb F4Sb E4Br D4M G4M A4M C5Sb B4Sm A4Sm B4M. C5Sm D5M E5M. D5Sm C5Sb B4M C5M. B4Sm A4M G4M F4M E4Sm D4Sm E4Sb sb sb
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/pange-lingua-altus.jpg
+# JRP bars 1–10
+notes: br br br br br A3Sb A3Sb B3Sb A3Br G3M. A3Sm B3M C4M E4M F4M D4Sb C4Br A3M B3M C4M. B3Sm G3M A3Sb G3M
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/pange-lingua-tenor.jpg
+# JRP bars 1–6
+notes: E3Sb E3Sb F3Sb E3Br D3M G3M A3M C4Sb B3Sm A3Sm B3M. C4Sm D4M E4M. D4Sm C4Sb B3M C4Br A3M B3M C4Br G3Sb
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+image: /sources/pange-lingua-bassus.jpg
+# JRP bars 1–6
+notes: br A2Sb A2Sb B2Sb A2Br G2M. A2Sm B2M C3M E3M F3M D3Sb C3Br D3Sb A2Br sb

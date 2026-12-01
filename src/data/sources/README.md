@@ -10,10 +10,11 @@ title: Douce dame jolie
 composer: Guillaume de Machaut
 genre: Virelai
 source: Kansas City, Ferrell MS 1 (Machaut MS Vg), f. 322v
-mensuration: C.        # O, C, O. (⊙) or C. (C·)
+mensuration: C.        # O, C, O. (⊙) or C. (C·); white notation also C| (¢) and O| (⦶)
 modus: imperfect       # optional: perfect or imperfect (default imperfect)
 notation: black        # optional: black (default) or white
 checked: no            # yes once the rhythm has been checked against an edition
+draft: yes             # optional: only shown while running `npm run dev`
 credit: Image: …       # optional credit line shown under each question
 
 [excerpt]
@@ -32,9 +33,9 @@ then: A3M G3Sb         # optional: the first few notes of the next staff, so the
 | Write | Means |
 |---|---|
 | `D4Sb` | semibrevis on D4 (scientific pitch; `Bb3`, `F#4` for accidentals) |
-| `Mx` `L` `Br` `Sb` `M` | maxima, longa, brevis, semibrevis, minima |
-| `l` `br` `sb` `m` | the matching rests (no pitch) |
-| `A3Br.` | a dot after the note |
+| `Mx` `L` `Br` `Sb` `M` `Sm` | maxima, longa, brevis, semibrevis, minima, semiminima |
+| `l` `br` `sb` `m` `sm` | the matching rests (no pitch) |
+| `A3Br.` | a dot after the note (in white notation `G4M.` before a semiminima is the usual dot of addition) |
 | `A3Br*` | a colored note (red in black notation, blackened in white) |
 | `[G3Sb F3Sb G3Br]` | a ligature (write the values the shape stands for) |
 | `C4Br_` / `C4L^` | a plica (descending / ascending) on a brevis or longa. Its value is the note's own |
@@ -43,3 +44,15 @@ then: A3M G3Sb         # optional: the first few notes of the next staff, so the
 
 If something can't be read, the page shows the error at the bottom of the
 "From the sources" screen while you're running `npm run dev`.
+
+## White notation (Josquin)
+
+Set `notation: white`. The pieces appear when the site is switched to white
+notation, and the mensuration sign is drawn at the start of each voice's first
+staff, as in the sources. A stroke through the sign (`C|`, `O|`) is a tempo
+sign: values and the 1:4 transcription are the same as without it.
+
+The rhythms come from the Josquin Research Project's scores
+(github.com/josquin-research-project/jrp-scores), which follow the New Josquin
+Edition. JRP doesn't mark ligatures or coloration in the Josquin files, so those
+are read from the facsimile.

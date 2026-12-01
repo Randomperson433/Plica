@@ -1,0 +1,45 @@
+title: Adieu mes amours
+composer: Josquin des Prez
+genre: Chanson
+source: Harmonice musices Odhecaton A (Venice: Petrucci, 1501), no. 14
+credit: Rhythm from the Josquin Research Project (NJE 28.3), opening bars of each voice.
+mensuration: C|       # cut C: tempus imperfectum, prolatio minor, diminished (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+key: Bb           # provisional
+image: /sources/adieu-mes-amours-superius.jpg
+# JRP bars 1–10
+notes: G4Sb Bb4Sb A4Sb G4Sb D5Sb. C5Sm Bb4Sm C5Sb Bb4Sb m A4Sb G4Sm F4Sm G4Sb F4Sb m C5Sb Bb4Sm A4Sm Bb4M G4Sb A4Sb G4Sm A4Sm Bb4Sm A4Sm G4Sm F4Sm E4Br
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+key: Bb           # provisional
+image: /sources/adieu-mes-amours-altus.jpg
+# JRP bars 1–9
+notes: G4Br F4Sb G4Sb. F4M D4Sb E4M F4M G4Sb F4Sb. E4Sm D4Sm C4Sb D4Sb E4Sb F4Sb Bb3M. C4Sm Eb4M D4M. C4Sm C4Sb B3M
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+key: Bb           # provisional
+image: /sources/adieu-mes-amours-tenor.jpg
+# JRP bars 1–20
+notes: br br G3Sb Bb3Sb A3Sb G3Sb D4Br br br br br C4Sb. Bb3M A3Sb G3Sb F3Br br br G3Sb Bb3Sb A3Sb G3Sb D4Br C4Sb. Bb3M G3Sb A3Sb G3L
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+key: Bb           # provisional
+image: /sources/adieu-mes-amours-bassus.jpg
+# JRP bars 1–17
+notes: br br br br D3Sb F3Sb E3Sb D3Sb A3Br G3Sb. F3M E3Sb D3Sb C3Br br D3Sb F3Sb E3Sb D3Sb A3Br G3Sb. F3M D3Sb E3Sb D3Br

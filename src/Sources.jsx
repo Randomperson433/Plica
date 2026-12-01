@@ -19,6 +19,8 @@ const PIECES = Object.entries(FILES)
   // easiest pieces first
   .sort((a, b) => a.rank - b.rank || a.easiest - b.easiest)
 const ERRORS = PIECES.flatMap(p => (p.error ? [p.error] : p.errors))
+// drafts (no manuscript image yet) show only while running `npm run dev`
+const SHOWN = PIECES.filter(p => !p.draft || import.meta.env.DEV)
 
 function ManuscriptImage({ src, link, credit }) {
   const [failed, setFailed] = useState(false)
@@ -163,6 +165,8 @@ function question(piece, ex, findMens, rawLigs) {
   const prefix = [{ type: 'clef', pos: (lines - ex.clef.line) * 2, shape: ex.clef.shape }]
   const marks = keyPositions(ex.key, ex.clef)
   if (marks.length) prefix.push({ type: 'key', marks })
+  // white notation: the sign stands at the start of the voice, as in the source
+  if (piece.era === 'white' && ex.first) prefix.push({ type: 'sign', sign: piece.mens.sign })
   const Staff = () => <Passage tokens={ex.tokens} prefix={prefix} lines={lines} era={piece.era} />
   const base = 'Read the staff in the manuscript and give each note its modern value at 1:4.'
   const tail = rawLigs
@@ -194,26 +198,25 @@ export default function Sources() {
   const toggleRaw = v => { setRawLigs(v); writePref('plica-raw-ligs', v) }
   return (
     <Shell title="From the sources" accent={ACCENT} onTitle={() => setRun(null)}>
-      {era === 'white' && !run ? (
+      {!run ? (
         <>
           <h1 className="game-title">From the sources</h1>
-          <p className="game-lede">White-notation sources are coming later, starting with Josquin. For now, switch to black notation at the top right for staves from Machaut and the Chantilly codex.</p>
-        </>
-      ) : !run ? (
-        <>
-          <h1 className="game-title">From the sources</h1>
-          <p className="game-lede">Real staves from real manuscripts. Read the notation in the facsimile, expand any ligatures, and write out the rhythm.</p>
-          <label className="check">
-            <input type="checkbox" checked={findMens} onChange={e => toggle(e.target.checked)} />
-            <span>Work out the mensuration myself <span className="check-sub">Otherwise it’s given with each staff.</span></span>
-          </label>
+          <p className="game-lede">{era === 'white'
+            ? 'Real staves from Josquin’s manuscripts and prints. Read the notation in the facsimile, expand any ligatures, and write out the rhythm.'
+            : 'Real staves from real manuscripts. Read the notation in the facsimile, expand any ligatures, and write out the rhythm.'}</p>
+          {era === 'black' && (
+            <label className="check">
+              <input type="checkbox" checked={findMens} onChange={e => toggle(e.target.checked)} />
+              <span>Work out the mensuration myself <span className="check-sub">Otherwise it’s given with each staff.</span></span>
+            </label>
+          )}
           <label className="check">
             <input type="checkbox" checked={rawLigs} onChange={e => toggleRaw(e.target.checked)} />
             <span>Keep the ligatures as written <span className="check-sub">Challenge: no ligature step and no brackets. Read each ligature yourself straight into the rhythm.</span></span>
           </label>
-          {PIECES.filter(p => p.excerpts.length).map(piece => (
+          {SHOWN.filter(p => p.era === era && p.excerpts.length).map(piece => (
             <div key={piece.id} className="src-piece">
-              <h2><span className={`diff diff-${piece.rank}`}>{LEVELS[piece.rank]}</span>{piece.title} <span>{piece.composer}{piece.genre && ` · ${piece.genre}`}</span></h2>
+              <h2><span className={`diff diff-${piece.rank}`}>{LEVELS[piece.rank]}</span>{piece.title} <span>{piece.composer}{piece.genre && ` · ${piece.genre}`}</span>{piece.draft && <span className="draft-tag">draft</span>}</h2>
               <p className="src-meta">{piece.source}</p>
               <div className="modes">
                 {piece.excerpts.map((ex, i) => (
@@ -232,7 +235,7 @@ export default function Sources() {
         </>
       ) : (
         <Runner key={run.piece.id + run.start} total={run.piece.excerpts.length - run.start}
-          make={i => question(run.piece, run.piece.excerpts[run.start + i], findMens, rawLigs)}
+          make={i => question(run.piece, run.piece.excerpts[run.start + i], findMens && run.piece.era === 'black', rawLigs)}
           onExit={() => setRun(null)} endNote={() => 'Straight from the manuscript.'} />
       )}
     </Shell>
