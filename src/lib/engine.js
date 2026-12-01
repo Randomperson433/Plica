@@ -182,7 +182,7 @@ export function parse(tokens, mens, opts = {}) {
         // (that would be partial imperfection, which the games leave out)
         if (!opts.partial && isBiggerNote(xi) && isBiggerNote(yi) && u % 3 !== 0) { const f_ = fail('would need partial imperfection', xi); if (f_) return f_; continue span }
         if (u === 2) {
-          if (single(items[1]) && canAlterBefore) alter(items[1])
+          if (items[1] && single(items[1]) && canAlterBefore) alter(items[1])
           else {
             if (!(canImp(xi) && canImp(yi))) { const f_ = fail('two units with nothing to alter or imperfect', xi); if (f_) return f_; continue span }
             impX(xi); impY(yi)

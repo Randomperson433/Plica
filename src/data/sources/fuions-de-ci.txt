@@ -1,0 +1,23 @@
+title: Fuions de ci
+composer: Jacob Senleches
+genre: Ballade
+source: Chantilly, Bibliothèque et archives du château, MS 564, f. 17r
+link: https://bvmm.irht.cnrs.fr/consult/consult.php?reproductionId=15953
+credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the modern edition, tenor bars 1–8.
+mensuration: O        # tempus perfectum, prolatio minor; modus imperfectus
+lines: 6
+key: Bb Eb
+checked: yes
+
+[excerpt]
+voice: Tenor
+clef: F4
+image: /sources/fuions-de-ci-tenor.jpg
+# Senleches's red: Stoessel (The Captive Scribe, §4.1) says that in this piece
+# coloration marks imperfect longae and breves, to make a further layer of
+# syncopation. A red brevis is 2 semibreves; a red longa is an imperfect longa
+# of imperfect breves, 2 × 2 = 4. The red notes ignore the tempus grouping,
+# so the tenor runs across the barlines until the black notes bring it back.
+notes: Bb3Sb m [Bb2Sb D3Sb] C3M [Bb2L* Bb3Br] m Eb3Sb D3Br C3Sb Bb2M [D3Br* F3Br* Bb2L*] m Bb3Br
+then: G3M
+level: Expert
