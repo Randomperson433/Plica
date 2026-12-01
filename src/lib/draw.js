@@ -157,7 +157,7 @@ export function drawStaff(ctx, x0, x1, lines = 5) {
 // late-14th-century void red and void black notes.
 export function noteStyle(t, era) {
   if (era === 'black') return { fill: !t.void, color: t.col ? RED : INK }
-  return { fill: !!t.col || t.k === 'SM', color: INK }
+  return { fill: !!t.col || t.k === 'SM' || t.k === 'FU', color: INK }
 }
 
 // Void (white) noteheads imitate a broad-nib pen, as in the sources and in
@@ -232,7 +232,9 @@ export function drawToken(ctx, t, x, w, era) {
     else { y1 = yOf(3); y2 = yOf(4) }
     ctx.fillRect(cx - rw / 2, y1, rw, y2 - y1)
     // semiminima rest: the minim rest with a hook to the right at the top
-    if (t.k === 'SM') ctx.fillRect(cx - rw / 2, y1, SP * 0.6, rw * 0.8)
+    if (t.k === 'SM' || t.k === 'FU') ctx.fillRect(cx - rw / 2, y1, SP * 0.6, rw * 0.8)
+    // fusa rest: a second hook below the first
+    if (t.k === 'FU') ctx.fillRect(cx - rw / 2, y1 + SP * 0.45, SP * 0.6, rw * 0.8)
   } else {
     const cy = yOf(t.y ?? 4)
     const h = SP * 0.98
@@ -251,12 +253,13 @@ export function drawToken(ctx, t, x, w, era) {
     } else {
       const dw = SP * 0.95
       body(ctx, 'diamond', cx, cy, dw, h * 1.05, fill, color)
-      if (t.k === 'M' || t.k === 'SM') {
+      if (t.k === 'M' || t.k === 'SM' || t.k === 'FU') {
         const top = cy - h / 2 - SP * 2.3
         line(ctx, cx, cy - h / 2, cx, top, 1.4, color)
         // a semiminima is a blackened minim in white notation; in black
         // notation it is a flagged minim
-        if (t.flag || (t.k === 'SM' && era === 'black')) { // a flag to the right at the top of the stem (semiminim, or a flagged void minim)
+        // a fusa is a blackened minim with a flag (white notation)
+        if (t.flag || t.k === 'FU' || (t.k === 'SM' && era === 'black')) { // a flag to the right at the top of the stem (semiminim, or a flagged void minim)
           ctx.beginPath(); ctx.moveTo(cx, top); ctx.quadraticCurveTo(cx + SP * 0.5, top + SP * 0.15, cx + SP * 0.7, top + SP * 0.75)
           ctx.lineWidth = 1.5; ctx.strokeStyle = color; ctx.stroke()
         }

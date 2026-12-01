@@ -33,8 +33,8 @@ then: A3M G3Sb         # optional: the first few notes of the next staff, so the
 | Write | Means |
 |---|---|
 | `D4Sb` | semibrevis on D4 (scientific pitch; `Bb3`, `F#4` for accidentals) |
-| `Mx` `L` `Br` `Sb` `M` `Sm` | maxima, longa, brevis, semibrevis, minima, semiminima |
-| `l` `br` `sb` `m` `sm` | the matching rests (no pitch) |
+| `Mx` `L` `Br` `Sb` `M` `Sm` `Fu` | maxima, longa, brevis, semibrevis, minima, semiminima, fusa |
+| `l` `br` `sb` `m` `sm` `fu` | the matching rests (no pitch) |
 | `A3Br.` | a dot after the note (in white notation `G4M.` before a semiminima is the usual dot of addition) |
 | `A3Br*` | a colored note (red in black notation, blackened in white) |
 | `[G3Sb F3Sb G3Br]` | a ligature (write the values the shape stands for) |

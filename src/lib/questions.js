@@ -8,7 +8,7 @@ export function tokenName(t, era) {
 const ALL = [1, 2, 3, 4, 6, 8, 12].map(m => m * TPM)
 // (5, 9 and 10 minims appear only when a passage needs them)
 // fractional values (triplets, proportions) join the pool when a passage needs them
-const FRAC = [1 / 3, 1 / 2, 2 / 3, 3 / 4, 4 / 3, 3 / 2, 8 / 3].map(m => m * TPM)
+const FRAC = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 4 / 3, 3 / 2, 8 / 3].map(m => m * TPM)
 
 // Palette: every value needed, plus a few plausible distractors
 export function paletteFor(answer, tokens, extra = []) {

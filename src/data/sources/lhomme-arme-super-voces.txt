@@ -7,7 +7,7 @@ mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
 notation: white
 checked: yes
 draft: yes        # shown only in `npm run dev` until the facsimile is in
-# JRP names CS 197 as its source (the earliest copy, c. 1492–95). The altus is left out: it has fusae, which Plica doesn’t read yet. The tenor is in ⊙ against O in the other voices.
+# JRP names CS 197 as its source (the earliest copy, c. 1492–95). The tenor (in ⊙ against O in the other voices) is left for a later Expert excerpt.
 #
 # DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
 # read from the facsimile: clef, key signature, where each staff breaks, ligatures,
@@ -19,6 +19,13 @@ clef: C1           # provisional
 image: /sources/lhomme-arme-super-voces-superius.jpg
 # JRP bars 1–7
 notes: br br D4Sb D4M G4Sb G4M F4M E4Sb D4M E4Sb D4Sb m A4M A4M D4M m A4Sb A4M A4M. G4Sm A4M G4M. F4Sm E4Sm D4Sm E4Sm D4Sm E4M
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/lhomme-arme-super-voces-altus.jpg
+# JRP bars 1–6
+notes: D4Br F4Sb E4M D4Sb C4M B3Sb A3M B3M. A3Sm B3Sm D4M C4Fu B3Fu C4M D4Sb C4M D4M. B3Sm C4M D4M B3M C4M D4M A3M B3M C4M D4M A3M B3Sm C4M D4Sm B3M
 
 [excerpt]
 voice: Bassus

@@ -2,11 +2,11 @@
 // Modern equivalents at 1:4 reduction (minima = eighth note), drawn in SVG
 import { TPM } from './engine'
 
-const R = { W: '\u{1D13B}', H: '\u{1D13C}', Q: '\u{1D13D}', E: '\u{1D13E}', X: '\u{1D13F}' }
+const R = { W: '\u{1D13B}', H: '\u{1D13C}', Q: '\u{1D13D}', E: '\u{1D13E}', X: '\u{1D13F}', T: '\u{1D140}' }
 
 // single written values, in minims (1:4 reduction: minim = eighth)
-const BASE = { X: 0.5, E: 1, Q: 2, H: 4, W: 8 }
-const BASE_NAME = { X: 'sixteenth', E: 'eighth', Q: 'quarter', H: 'half', W: 'whole' }
+const BASE = { T: 0.25, X: 0.5, E: 1, Q: 2, H: 4, W: 8 }
+const BASE_NAME = { T: 'thirty-second', X: 'sixteenth', E: 'eighth', Q: 'quarter', H: 'half', W: 'whole' }
 
 // longer values written as tied notes
 const TIED = {
@@ -55,7 +55,7 @@ const H = 56, CY = 38, NOTE_W = 14, DOT_W = 7, TIE_GAP = 9
 
 function Note({ x, p }) {
   const whole = p.g === 'W'
-  const filled = p.g === 'Q' || p.g === 'E' || p.g === 'X'
+  const filled = p.g === 'Q' || p.g === 'E' || p.g === 'X' || p.g === 'T'
   const cx = x + (whole ? 7 : 6)
   const rx = whole ? 6.2 : 4.9, ry = whole ? 4 : 3.6
   const stemX = cx + rx - 0.7
@@ -72,6 +72,7 @@ function Note({ x, p }) {
     const flag = dy => <path key={'f' + dy} d={`M${stemX - 0.6} ${CY - 24 + dy} L${stemX + 0.6} ${CY - 24 + dy} C${stemX + 1.4} ${CY - 19 + dy} ${stemX + 8} ${CY - 16 + dy} ${stemX + 6} ${CY - 8 + dy} C${stemX + 6.5} ${CY - 13 + dy} ${stemX + 3} ${CY - 16 + dy} ${stemX + 0.6} ${CY - 17 + dy} Z`} fill="currentColor" />
     if (p.g === 'E') els.push(flag(0))
     if (p.g === 'X') els.push(flag(0), flag(5.5))
+    if (p.g === 'T') els.push(flag(0), flag(5.5), flag(11))
   }
   // augmentation dot: level with the notehead, just to its right
   if (p.dot) els.push(<circle key="d" cx={cx + rx + 4} cy={CY - 0.5} r="1.6" fill="currentColor" />)

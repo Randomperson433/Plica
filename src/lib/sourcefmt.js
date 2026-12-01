@@ -4,7 +4,7 @@
 //
 // Notes:  <pitch><value>   e.g. D4Sb  Bb3M  F#3Br  G3L
 // Rests:  br  l  sb  m     (lower case, no pitch)
-// Values: Mx (maxima)  L  Br  Sb  M  Sm (semiminima); rests l br sb m sm
+// Values: Mx (maxima)  L  Br  Sb  M  Sm (semiminima)  Fu (fusa); rests l br sb m sm fu
 // Extras: "|" on its own is an editor's tempus boundary (not drawn);
 //         a trailing "." is a dot after the note; a trailing "*" makes it
 //         colored (red in black notation); "[" and "]" wrap a ligature; a
@@ -14,7 +14,7 @@
 import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
 import { computeAnswer } from './ligature.js'
 
-const VAL = { Mx: 'X', L: 'L', Br: 'B', Sb: 'S', Sm: 'SM', M: 'M', l: 'L', br: 'B', sb: 'S', sm: 'SM', m: 'M' }
+const VAL = { Mx: 'X', L: 'L', Br: 'B', Sb: 'S', Sm: 'SM', Fu: 'FU', M: 'M', l: 'L', br: 'B', sb: 'S', sm: 'SM', fu: 'FU', m: 'M' }
 const LETTERS = 'cdefgab'
 
 // A stroke (C|, O|, or ¢ / ⦶) is diminution: a tempo sign. The note values
@@ -62,7 +62,7 @@ function parseNotes(str, clef) {
     // a sign on its own (e.g. "Bb3"): drawn just before the next note or rest, where the scribe put it
     const lone = /^([A-Ga-g])([#bn])(-?\d)$/.exec(w)
     if (lone) { pending = { acc: lone[2], y: yFor(clef, diatonic(lone[1], Number(lone[3]))) }; continue }
-    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|Sm|sm|L|l|M|m)([\^_]?)(\.?)(\*?)(~?)$/.exec(w)
+    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|Sm|sm|Fu|fu|L|l|M|m)([\^_]?)(\.?)(\*?)(~?)$/.exec(w)
     if (!m) throw new Error(`can't read "${raw}"`)
     const [, letter, acc, oct, val, plica, dot, col, obl] = m
     const t = { k: VAL[val] }
@@ -239,6 +239,7 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'bl
   // addition (the dotted minim) is routine
   const hardDots = era === 'white' ? dots : dots + addDots
   const semi = tokens.filter(t => t.k === 'SM').length
+  const fusae = tokens.filter(t => t.k === 'FU').length
   const plica = tokens.filter(t => t.plica).length
   let sync = 0
   tokens.forEach((t, j) => {
@@ -261,6 +262,7 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'bl
   if (dots) reasons.push(`dot${dots > 1 ? 's' : ''} of division`)
   if (addDots) reasons.push(`dot${addDots > 1 ? 's' : ''} of addition`)
   if (semi) reasons.push('semiminimae')
+  if (fusae) reasons.push('fusae')
   if (plica) reasons.push('plica')
   if ((mens.m || 2) === 3) reasons.push('perfect modus')
   if (mens.p === 3) reasons.push('major prolation')

@@ -6,6 +6,13 @@ import { cloneElement, isValidElement, Fragment } from 'react'
 const GLYPH = { O: '\u{1D1C8}', Od: '\u{1D1C7}', C: '\u{1D1CB}', Cd: '\u{1D1CA}', Ccut: '\u{1D1CC}', Odcut: '\u{1D1C9}' }
 
 export function Sg({ s }) {
+  // cut C is drawn too: the Unicode sign looks like a cent sign in most fonts
+  if (s === 'Ccut') return (
+    <svg className="sg sg-drawn" viewBox="0 0 20 22" aria-label="cut C" role="img">
+      <path d="M14.95 6.05 A7 7 0 1 0 14.95 15.95" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <line x1="10" y1="1" x2="10" y2="21" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  )
   if (GLYPH[s]) return <span className="sg" role="img" aria-label={s}>{GLYPH[s]}</span>
   return (
     <svg className="sg sg-drawn" viewBox="0 0 20 22" aria-label={s} role="img">
