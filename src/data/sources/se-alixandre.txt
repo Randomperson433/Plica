@@ -1,0 +1,19 @@
+title: Se Alixandre et Hector
+composer: Trebor
+genre: Ballade
+source: Chantilly, Bibliothèque et archives du château, MS 564, f. 30r
+link: https://bvmm.irht.cnrs.fr/consult/consult.php?reproductionId=15953
+credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the modern edition: tenor bars 1–12.
+mensuration: O        # tempus perfectum, prolatio minor
+lines: 6
+key: Bb Eb
+checked: yes
+
+[excerpt]
+voice: Tenor
+clef: F4
+image: /sources/se-alixandre-tenor.jpg
+# Syncopated from bar 8: the dots after the second G and after the
+# first ligature pair mark the tempus divisions.
+notes: [G3Br~ D3Br.] [C3Sb G3Sb] [F3Sb D3Sb~ C3Br] [Bb2Sb D3Sb] F3Sb [C3Br~ Bb2Br.] G3Sb sb Bb3Br G3Sb. [C3Sb G3Sb] sb C3Sb m C3M Bb2Sb C3Br.
+level: Expert
