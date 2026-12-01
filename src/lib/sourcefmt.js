@@ -189,10 +189,11 @@ export function parsePiece(text, fileName = '') {
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
         return out
       })
+      const difficulty = rateExcerpt(e.tokens, answer, why, res.pos.slice(k, k + n), mens, ligatures)
       excerpts.push({
         id: `${pieceId}-${voice.toLowerCase().replace(/\W+/g, '-')}-${si + 1}`,
         voice: voice + (list.length > 1 ? `, staff ${si + 1}` : ''),
-        level: e.h.level || (n <= 12 ? 'Medium' : 'Expert'),
+        level: difficulty.label, difficulty,
         image: e.h.image || meta.image,
         link: e.h.link || meta.link,
         clef: e.clef, key: (e.h.key ?? meta.key ?? '').trim(),
@@ -209,6 +210,46 @@ export function parsePiece(text, fileName = '') {
     era: /white/i.test(meta.notation || '') ? 'white' : 'black',
     mens, excerpts, errors,
   }
+}
+
+// ─── Difficulty ──────────────────────────────────────────────────────────────
+// Rated from what the staff actually asks of the reader: ligatures, context
+// rules, coloration, syncopation, dots, plicae, mensuration and length.
+export const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert']
+export function rateExcerpt(tokens, answer, why, pos, mens, ligatures) {
+  const Bt = baseTicks('B', mens), St = baseTicks('S', mens)
+  const count = re => why.filter(w => re.test(w || '')).length
+  const notes = tokens.filter(t => !t.rest).length
+  const ligNotes = ligatures.reduce((a, L) => a + L.values.length, 0)
+  const hardLig = ligatures.filter(L => L.values.length >= 3 || L.values.includes('L') || (L.spec && L.spec.obliquePairs?.length)).length
+  const imp = count(/imperfected/), alt = count(/altered/)
+  const colored = tokens.filter(t => t.col).length
+  const dots = tokens.filter(t => t.dot && !t.hiddenDot).length
+  const plica = tokens.filter(t => t.plica).length
+  let sync = 0
+  tokens.forEach((t, j) => {
+    if (t.rest || t.col) return
+    if ((t.k === 'B' || t.k === 'L') && pos[j] % Bt !== 0) sync++
+    else if (t.k === 'S' && pos[j] % St !== 0) sync++
+  })
+  // events per staff, damped for length so a long easy staff doesn't outrank
+  // a short hard one; then fixed costs for the kinds of reading involved
+  const events = ligatures.length * 0.8 + hardLig * 0.8 + ligNotes * 0.15 + imp * 0.9 + alt * 1.3 +
+    Math.min(colored, 8) * 0.4 + Math.min(sync, 8) * 0.6 + dots * 0.8 + plica * 1.5
+  const kinds = (colored ? 3 : 0) + (sync ? 2 : 0) + (plica ? 1.5 : 0) + (dots ? 1 : 0) +
+    (mens.p === 3 ? 1.5 : 0) + ((mens.m || 2) === 3 ? 2 : 0)
+  const score = events / Math.sqrt(Math.max(1, notes / 14)) + kinds + Math.min(notes, 40) / 20
+  const reasons = []
+  if (ligatures.length) reasons.push(`${ligatures.length} ligature${ligatures.length > 1 ? 's' : ''}`)
+  if (imp + alt) reasons.push([imp && `${imp} imperfection${imp > 1 ? 's' : ''}`, alt && `${alt} alteration${alt > 1 ? 's' : ''}`].filter(Boolean).join(', '))
+  if (colored) reasons.push('coloration')
+  if (sync) reasons.push('syncopation')
+  if (dots) reasons.push(`dot${dots > 1 ? 's' : ''} of division`)
+  if (plica) reasons.push('plica')
+  if ((mens.m || 2) === 3) reasons.push('perfect modus')
+  if (mens.p === 3) reasons.push('major prolation')
+  const i = score < 4.5 ? 0 : score < 8 ? 1 : score < 13 ? 2 : 3
+  return { score: Math.round(score * 10) / 10, rank: i, label: LEVELS[i], reasons }
 }
 
 // key signature: "Bb" or "Bb Eb" → staff positions for the flats

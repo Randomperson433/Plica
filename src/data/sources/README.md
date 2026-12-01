@@ -24,7 +24,7 @@ image: /sources/douce-dame-jolie-vg-322v.png
 notes: sb D4Sb D4Sb G3Sb F3Sb …
 then: A3M G3Sb         # optional: the first few notes of the next staff, so the
                        # last note here can be worked out (they aren't shown)
-level: Medium          # optional; otherwise set from the number of notes
+# (difficulty is worked out automatically from the notes; no "level" line needed)
 ```
 
 ## Notes

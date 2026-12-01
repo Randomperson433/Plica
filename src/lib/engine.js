@@ -126,11 +126,16 @@ export function parse(tokens, mens, opts = {}) {
 
       // group the notes between X and Y into units of the smaller value
       const items = []
-      let cur = [], acc = 0, dotAt = null
+      let cur = [], acc = 0, dotAt = null, colStraddle = false
       if (X && X.dot && !dotUsed[xi] && (RANK[X.k] === R || (X.k === 'X' && R === 0))) { dotAt = 0; dotUsed[xi] = true }
       for (let i = xi + 1; i < yi; i++) {
         const before = acc % unit
-        if (before + st[i].val > unit && !opts.relaxed) { const f_ = fail('a value straddles the grouping (syncopation)', i); if (f_) return f_; continue span }
+        // colored notes may straddle the grouping (three in the time of two),
+        // as long as the colored run fills whole units together
+        if (before + st[i].val > unit && !opts.relaxed) {
+          if (tokens[i].col) colStraddle = true
+          else { const f_ = fail('a value straddles the grouping (syncopation)', i); if (f_) return f_; continue span }
+        }
         cur.push(i); acc += st[i].val
         if (acc % unit === 0) {
           items.push(cur); cur = []
@@ -145,7 +150,7 @@ export function parse(tokens, mens, opts = {}) {
       // real sources: syncopation may leave a part-unit that is made up in a later span
       if (cur.length && !opts.relaxed) { const f_ = fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0]); if (f_) return f_; continue span }
       if (cur.length) items.push(cur)
-      const u = opts.relaxed ? Math.round(acc / unit) : items.length
+      const u = opts.relaxed || colStraddle ? Math.round(acc / unit) : items.length
 
       const single = item => item.length === 1 && tokens[item[0]].k === small &&
         !tokens[item[0]].rest && !tokens[item[0]].col && st[item[0]].val === unit && !st[item[0]].alt
@@ -401,28 +406,45 @@ const COLOR_RECIPES = {
   O: {
     mens: MENS.O,
     plain: [['B'], ['S', 'S', 'S'], ['B', 'S'], ['S', 'S']],
+    // expert context: notes that need their own imperfection or alteration
+    hardPlain: [['B'], ['S', 'S', 'S'], ['B', 'S'], ['S', 'M', 'M', 'S'], ['Sr', 'S', 'S'], ['M', 'M', 'S', 'S']],
     colored: {
       easy: [['Bc', 'Bc', 'Bc']],
       medium: [['Bc', 'Bc', 'Bc']],
-      expert: [['Bc', 'Bc', 'Bc'], ['Bc', 'Bc', 'Bc', 'Bc', 'Bc', 'Bc']],
+      // a colored semibrevis is 4/3 minims (three in the time of two), so three
+      // of them plus one plain semibrevis fill a tempus
+      expert: [['Bc', 'Bc', 'Bc'], ['Bc', 'Bc', 'Bc', 'Bc', 'Bc', 'Bc'], ['Sc', 'Sc', 'Sc', 'S'], ['S', 'Sc', 'Sc', 'Sc'],
+        ['Mc', 'Mc', 'Mc', 'S', 'S'], ['S', 'Mc', 'Mc', 'Mc', 'S'], ['Bc', 'Brc', 'Bc'], ['Sc', 'Src', 'Sc', 'S'], ['Bc', 'Bc', 'Bc', 'Sc', 'Sc', 'Sc', 'S']],
     },
   },
   C: {
     mens: MENS.C,
     plain: [['B'], ['S', 'S'], ['S', 'M', 'M']],
+    hardPlain: [['B'], ['S', 'S'], ['S', 'M', 'M'], ['M', 'M', 'S'], ['Sr', 'S'], ['M', 'Mr', 'S']],
     colored: {
       easy: [['Sc', 'Sc', 'Sc']],
       medium: [['Sc', 'Sc', 'Sc'], ['Bc', 'Bc', 'Bc']],
-      expert: [['Sc', 'Sc', 'Sc'], ['Bc', 'Bc', 'Bc'], ['S', 'Mc', 'Mc', 'Mc']],
+      expert: [['Sc', 'Sc', 'Sc'], ['Bc', 'Bc', 'Bc'], ['S', 'Mc', 'Mc', 'Mc'], ['Sc', 'Src', 'Sc'],
+        ['Sc', 'Sc', 'Sc', 'Sc', 'Sc', 'Sc'], ['Mc', 'Mc', 'Mc', 'Mc', 'Mc', 'Mc'], ['Sc', 'Sc', 'Sc', 'S', 'Mc', 'Mc', 'Mc']],
     },
   },
   Cd: {
     mens: MENS.Cd,
     plain: [['B'], ['S', 'S'], ['S', 'M', 'S'], ['M', 'M', 'M', 'S']],
+    hardPlain: [['B'], ['S', 'S'], ['S', 'M', 'S'], ['M', 'M', 'M', 'S'], ['S', 'M', 'M', 'S'], ['Sr', 'M', 'M', 'M']],
     colored: {
       easy: [['Sc', 'Sc', 'Sc']],
       medium: [['Sc', 'Sc', 'Sc']],
-      expert: [['Sc', 'Sc', 'Sc'], ['Sc', 'Sc', 'Sc', 'Sc', 'Sc', 'Sc']],
+      expert: [['Sc', 'Sc', 'Sc'], ['Sc', 'Sc', 'Sc', 'Sc', 'Sc', 'Sc'], ['Bc', 'Bc', 'Bc'], ['Sc', 'Src', 'Sc'], ['Bc', 'Bc', 'Bc', 'Sc', 'Sc', 'Sc']],
+    },
+  },
+  Od: {
+    mens: MENS.Od,
+    plain: [['B'], ['S', 'S', 'S']],
+    hardPlain: [['B'], ['S', 'S', 'S'], ['B', 'S'], ['S', 'M', 'M', 'S', 'S'], ['S', 'S', 'M', 'S']],
+    colored: {
+      // under ⊙ a colored brevis is 6 minims and a colored semibrevis 2
+      expert: [['Bc', 'Bc', 'Bc'], ['Sc', 'Sc', 'Sc', 'S'], ['S', 'Sc', 'Sc', 'Sc'], ['Bc', 'Bc', 'Bc', 'Sc', 'Sc', 'Sc', 'S']],
     },
   },
 }
@@ -435,14 +457,18 @@ function ctok(code) {
 
 export function genColoration(difficulty, mensId) {
   for (let tries = 0; tries < 3000; tries++) {
-    const id = mensId || pick(difficulty === 'easy' ? ['O', 'C', 'Cd'] : ['O', 'C', 'Cd'])
+    const hard = difficulty === 'expert'
+    const id = mensId || pick(hard ? ['O', 'O', 'C', 'Cd', 'Cd', 'Od'] : ['O', 'C', 'Cd'])
     const rec = COLOR_RECIPES[id]
+    const plain = hard ? rec.hardPlain : rec.plain
     const chunks = []
     const before = rand(1, 2), after = rand(1, 2)
-    for (let i = 0; i < before; i++) chunks.push(pick(rec.plain))
+    for (let i = 0; i < before; i++) chunks.push(pick(plain))
     chunks.push(pick(rec.colored[difficulty]))
-    if (difficulty !== 'easy' && Math.random() < 0.3) { chunks.push(pick(rec.plain)); chunks.push(pick(rec.colored[difficulty])) }
-    for (let i = 0; i < after; i++) chunks.push(pick(rec.plain))
+    // expert: always a second colored group, sometimes right after the first
+    if (hard) { if (Math.random() < 0.7) chunks.push(pick(plain)); chunks.push(pick(rec.colored[difficulty])) }
+    else if (difficulty !== 'easy' && Math.random() < 0.3) { chunks.push(pick(plain)); chunks.push(pick(rec.colored[difficulty])) }
+    for (let i = 0; i < after; i++) chunks.push(pick(plain))
     const toks = chunks.flat().map(ctok)
     if (toks[toks.length - 1].k === 'M') continue
     const res = parse(toks, rec.mens)

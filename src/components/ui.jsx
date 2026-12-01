@@ -1,3 +1,4 @@
+import { pctColor, pctText } from '../lib/score'
 import { useEffect, useRef, useState, useCallback, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { drawColumn, SP, STAFF_TOP, STAFF, yOf } from '../lib/draw'
@@ -148,6 +149,10 @@ export function ModeCards({ modes, onPick }) {
 // A question is either
 //   { kind: 'mc', tag, prompt, figure, options: [{ label, correct }], explanation }
 //   { kind: 'transcribe', tag, prompt, tokens, prefix, answer: [ticks], palette, why, bars, explanation }
+export function Pct({ p, big }) {
+  return <span className={big ? 'pct pct-big' : 'pct'} style={{ '--pc': pctColor(p) }}>{pctText(p)}</span>
+}
+
 export function Runner({ total = 10, make, onExit, endNote }) {
   const [qs, setQs] = useState(() => [make(0)])
   const [i, setI] = useState(0)
@@ -155,7 +160,8 @@ export function Runner({ total = 10, make, onExit, endNote }) {
   const [done, setDone] = useState(false)
   const q = qs[i]
 
-  const record = useCallback(ok => setResults(r => { const n = [...r]; n[i] = ok; return n }), [i])
+  // a result is a score from 0 to 1 (multiple choice: 0 or 1)
+  const record = useCallback(ok => setResults(r => { const n = [...r]; n[i] = typeof ok === 'number' ? ok : ok ? 1 : 0; return n }), [i])
   const next = useCallback(() => {
     if (i + 1 >= total) { setDone(true); return }
     setQs(a => (a[i + 1] ? a : [...a, make(i + 1)]))
@@ -163,12 +169,16 @@ export function Runner({ total = 10, make, onExit, endNote }) {
   }, [i, total, make])
   const restart = () => { setQs([make(0)]); setI(0); setResults([]); setDone(false) }
 
-  const score = results.filter(Boolean).length
+  const answered = results.filter(r => r != null)
+  const avg = answered.length ? answered.reduce((a, b) => a + b, 0) / answered.length : 0
+  const full = results.filter(r => r === 1).length
   if (done) {
+    const final = results.reduce((a, b) => a + (b || 0), 0) / total
     return (
       <div className="card summary">
-        <div className="summary-score">{score} / {total}</div>
-        <p className="summary-sub">{endNote ? endNote(score / total) : ''}</p>
+        <div className="summary-score"><Pct p={final} big /></div>
+        <p className="summary-count">{full} of {total} fully correct</p>
+        <p className="summary-sub">{endNote ? endNote(final) : ''}</p>
         <div className="row">
           <button className="btn" onClick={restart}>Again</button>
           <button className="btn btn-ghost" onClick={onExit}>Other modes</button>
@@ -180,9 +190,9 @@ export function Runner({ total = 10, make, onExit, endNote }) {
     <>
       <div className="pips">
         {Array.from({ length: total }, (_, k) => (
-          <span key={k} className={`pip${results[k] === true ? ' ok' : results[k] === false ? ' no' : k === i ? ' cur' : ''}`} />
+          <span key={k} className={`pip${results[k] != null ? ' scored' : k === i ? ' cur' : ''}`} style={results[k] != null ? { background: pctColor(results[k]) } : undefined} title={results[k] != null ? pctText(results[k]) : undefined} />
         ))}
-        <span className="pips-score">{score} correct</span>
+        <span className="pips-score">{answered.length ? <>{full} correct · <Pct p={avg} /></> : '0 correct'}</span>
       </div>
       {q.kind === 'mc'
         ? <MCQuestion key={i} q={q} onAnswer={record} onNext={next} last={i + 1 >= total} />
@@ -257,7 +267,6 @@ function MCQuestion({ q, onAnswer, onNext, last }) {
 }
 
 export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
-  const n = q.tokens.length
   const isLocked = k => !!(q.tokens[k].rest || q.locked?.has(k))
   const [vals, setVals] = useState(() => q.tokens.map((t, k) => (isLocked(k) ? q.answer[k] : null)))
   const [sel, setSel] = useState(null)
@@ -274,9 +283,13 @@ export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
   const onChip = v => { if (!checked) setSel(v) }
   const complete = vals.every(v => v != null)
   const right = vals.map((v, k) => v === q.answer[k])
+  const scored = q.tokens.map((_, k) => !isLocked(k))
+  const nScored = scored.filter(Boolean).length
+  const nRight = right.filter((r, k) => r && scored[k]).length
+  const frac = nScored ? nRight / nScored : 1
   const check = () => {
     setChecked(true)
-    onAnswer(right.every(Boolean))
+    onAnswer(frac)
   }
   useEffect(() => {
     if (checked) return
@@ -328,8 +341,8 @@ export function TranscribeQuestion({ q, onAnswer, onNext, last }) {
       )}
       {checked && (
         <div className="after">
-          <div className={`verdict ${right.every(Boolean) ? 'v-ok' : 'v-no'}`}>
-            {right.every(Boolean) ? 'Correct.' : `${right.filter((r, k) => !r && !isLocked(k)).length} of ${n - q.tokens.filter((_, k) => isLocked(k)).length} notes need another look.`}
+          <div className={`verdict ${frac === 1 ? 'v-ok' : 'v-no'}`}>
+            <Pct p={frac} /> {frac === 1 ? 'All correct.' : `${nRight} of ${nScored} notes right; ${nScored - nRight} need another look.`}
           </div>
           <ol className="why">
             {q.tokens.map((t, k) => (right[k] && /^(regular value|rest: fixed value)$/.test(q.why[k])) ? null : (

@@ -4,7 +4,7 @@ import { Shell, Runner, TranscribeQuestion, Glyph, Passage } from './components/
 import { tokenName, paletteFor } from './lib/questions'
 import { baseTicks, MENS_LIST } from './lib/engine'
 import { rich } from './components/sign'
-import { parsePiece, keyPositions } from './lib/sourcefmt'
+import { parsePiece, keyPositions, LEVELS } from './lib/sourcefmt'
 import { renderLigatures } from './lib/ligature'
 
 const ACCENT = '#5b4a2e'
@@ -15,7 +15,9 @@ const PIECES = Object.entries(FILES)
   .map(([path, text]) => {
     try { return parsePiece(text, path) } catch (e) { return { id: path, error: `${path}: ${e.message}`, excerpts: [], errors: [] } }
   })
-  .sort((a, b) => (a.composer + a.title).localeCompare(b.composer + b.title))
+  .map(p => ({ ...p, rank: p.excerpts.length ? Math.max(...p.excerpts.map(e => e.difficulty.rank)) : 0, easiest: p.excerpts.length ? Math.min(...p.excerpts.map(e => e.difficulty.score)) : 0 }))
+  // easiest pieces first
+  .sort((a, b) => a.rank - b.rank || a.easiest - b.easiest)
 const ERRORS = PIECES.flatMap(p => (p.error ? [p.error] : p.errors))
 
 function ManuscriptImage({ src, link, credit }) {
@@ -74,7 +76,7 @@ function LigatureStep({ ligs, onDone, stepNo }) {
         : (
           <div className="after">
             <div className={`verdict ${allRight ? 'v-ok' : 'v-no'}`}>{allRight ? 'Correct. Now the rhythm.' : 'The correct values are shown. Now the rhythm.'}</div>
-            <button className="btn" onClick={() => onDone(allRight)}>Continue to the transcription</button>
+            <button className="btn" onClick={() => onDone(right.flat().filter(Boolean).length, right.flat().length)}>Continue to the transcription</button>
           </div>
         )}
     </div>
@@ -104,7 +106,7 @@ function MensurationStep({ mens, onDone }) {
       {chosen && (
         <div className="after">
           <div className={`verdict ${chosen === right ? 'v-ok' : 'v-no'}`}>{chosen === right ? 'Correct.' : 'Not quite.'} {rich(mens.label)}.</div>
-          <button className="btn" onClick={() => onDone(chosen === right)}>Continue</button>
+          <button className="btn" onClick={() => onDone(chosen === right ? 1 : 0, 1)}>Continue</button>
         </div>
       )}
     </div>
@@ -115,9 +117,10 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   const ligs = q.ligatures.filter(L => L.spec)
   const steps = [...(q.findMens ? ['mens'] : []), ...(ligs.length ? ['lig'] : []), 'rhythm']
   const [si, setSi] = useState(0)
-  const [okSoFar, setOkSoFar] = useState(true)
+  // earlier steps' points: [right, out of]
+  const [pts, setPts] = useState([0, 0])
   const step = steps[si]
-  const advance = ok => { setOkSoFar(o => o && ok); setSi(i => i + 1) }
+  const advance = (got, of) => { setPts(([a, b]) => [a + got, b + of]); setSi(i => i + 1) }
   const stepNo = steps.indexOf(step) + 1
   if (step === 'mens') {
     return (
@@ -129,7 +132,6 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
       </div>
     )
   }
-  const ligOk = okSoFar
   if (step === 'lig') {
     return (
       <div className="card">
@@ -142,7 +144,11 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   return (
     <TranscribeQuestion
       q={{ ...q, kind: 'transcribe', tag: <><div className="piece-tag">{q.tag}</div>{steps.length > 1 && `Step ${stepNo} · Rhythm`}</>, prompt: q.prompt }}
-      onAnswer={ok => onAnswer(ok && ligOk)} onNext={onNext} last={last} />
+      onAnswer={frac => {
+        // weight each step by how many answers it had
+        const n = q.tokens.filter((t, k) => !t.rest && !q.locked?.has(k)).length
+        onAnswer((pts[0] + frac * n) / (pts[1] + n || 1))
+      }} onNext={onNext} last={last} />
   )
 }
 
@@ -196,14 +202,14 @@ export default function Sources() {
           </label>
           {PIECES.filter(p => p.excerpts.length).map(piece => (
             <div key={piece.id} className="src-piece">
-              <h2>{piece.title} <span>{piece.composer}{piece.genre && ` · ${piece.genre}`}</span></h2>
+              <h2><span className={`diff diff-${piece.rank}`}>{LEVELS[piece.rank]}</span>{piece.title} <span>{piece.composer}{piece.genre && ` · ${piece.genre}`}</span></h2>
               <p className="src-meta">{piece.source}</p>
               <div className="modes">
                 {piece.excerpts.map((ex, i) => (
                   <button key={ex.id} className="mode" onClick={() => setRun({ piece, start: i })}>
-                    <span className="mode-level">{ex.level}{ex.ligatures.length ? ' · ligatures' : ''}</span>
+                    <span className={`mode-level diff-text-${ex.difficulty.rank}`}>{ex.difficulty.label}</span>
                     <span className="mode-name">{ex.voice}</span>
-                    <span className="mode-desc">{ex.tokens.length} notes and rests</span>
+                    <span className="mode-desc">{ex.tokens.length} notes{ex.difficulty.reasons.length ? ` · ${ex.difficulty.reasons.join(', ')}` : ''}</span>
                   </button>
                 ))}
               </div>
