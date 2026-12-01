@@ -158,7 +158,15 @@ export function drawToken(ctx, t, x, w, era) {
     if (t.k === 'X' || t.k === 'L' || t.k === 'B') {
       const bw = t.k === 'X' ? SP * 2 : SP * 0.98
       body(ctx, 'rect', cx, cy, bw, h, fill, color)
-      if (t.k === 'L' || t.k === 'X') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
+      if (t.plica) {
+        // two strokes in the plica's direction: the right one longer on a longa, the left one on a brevis
+        const dir = t.plica === 'up' ? -1 : 1
+        const long = SP * 2.4, short = SP * 1.5
+        const lx = cx - bw / 2 + 0.9, rx = cx + bw / 2 - 0.9
+        const [ll, rl] = t.k === 'B' ? [long, short] : [short, long]
+        line(ctx, lx, cy, lx, cy + dir * ll, 1.5, color)
+        line(ctx, rx, cy, rx, cy + dir * rl, 1.5, color)
+      } else if (t.k === 'L' || t.k === 'X') line(ctx, cx + bw / 2 - 0.9, cy, cx + bw / 2 - 0.9, cy + SP * 2.6, 1.6, color)
     } else {
       const dw = SP * 0.95
       body(ctx, 'diamond', cx, cy, dw, h * 1.05, fill, color)

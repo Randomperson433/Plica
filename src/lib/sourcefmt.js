@@ -8,7 +8,9 @@
 // Extras: "|" on its own is an editor's tempus boundary (not drawn);
 //         a trailing "." is a dot after the note; a trailing "*" makes it
 //         colored (red in black notation); "[" and "]" wrap a ligature; a
-//         trailing "~" joins a note to the next one in an oblique.
+//         trailing "~" joins a note to the next one in an oblique; "^" or "_"
+//         right after the value makes it a plica, ascending or descending
+//         (e.g. C4Br_ is a plica brevis descendens).
 import { parse, TPM, baseTicks, isPerfectLevel } from './engine.js'
 import { computeAnswer } from './ligature.js'
 
@@ -56,9 +58,9 @@ function parseNotes(str, clef) {
     // a sign on its own (e.g. "Bb3"): drawn just before the next note or rest, where the scribe put it
     const lone = /^([A-Ga-g])([#bn])(-?\d)$/.exec(w)
     if (lone) { pending = { acc: lone[2], y: yFor(clef, diatonic(lone[1], Number(lone[3]))) }; continue }
-    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)(\.?)(\*?)(~?)$/.exec(w)
+    const m = /^(?:([A-Ga-g])([#bn]?)(-?\d))?(Mx|Br|br|Sb|sb|L|l|M|m)([\^_]?)(\.?)(\*?)(~?)$/.exec(w)
     if (!m) throw new Error(`can't read "${raw}"`)
-    const [, letter, acc, oct, val, dot, col, obl] = m
+    const [, letter, acc, oct, val, plica, dot, col, obl] = m
     const t = { k: VAL[val] }
     if (val[0] === val[0].toLowerCase() && val !== 'Mx') {
       if (letter) throw new Error(`"${raw}": rests take no pitch (use lower case only)`)
@@ -71,6 +73,10 @@ function parseNotes(str, clef) {
       if (acc) t.acc = acc
     }
     if (pending) { t.preAcc = pending; pending = null }
+    if (plica) {
+      if (t.rest || !['L', 'B'].includes(t.k)) throw new Error(`"${raw}": only longae and breves take a plica`)
+      t.plica = plica === '^' ? 'up' : 'down'
+    }
     if (dot) t.dot = true
     if (col) t.col = true
     if (obl) t.obl = true
@@ -176,6 +182,10 @@ export function parsePiece(text, fileName = '') {
         if (t.dot && !t.hiddenDot) out.dot = true
         if (t.col) out.col = true
         if (t.preAcc) out.preAcc = t.preAcc
+        if (t.plica) {
+          out.plica = t.plica
+          why[j] = `${why[j] ? why[j] + '; ' : ''}plica ${t.plica === 'up' ? 'ascendens' : 'descendens'}: the stroke${t.k === 'L' ? 's (right one longer)' : 's (left one longer)'} add a passing note a step ${t.plica === 'up' ? 'above' : 'below'}, sung in the last part of the note. Its value comes out of this note, so the total is unchanged`
+        }
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
         return out
       })

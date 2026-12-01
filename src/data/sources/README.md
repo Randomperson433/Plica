@@ -37,6 +37,7 @@ level: Medium          # optional; otherwise set from the number of notes
 | `A3Br.` | a dot after the note |
 | `A3Br*` | a colored note (red in black notation, blackened in white) |
 | `[G3Sb F3Sb G3Br]` | a ligature (write the values the shape stands for) |
+| `C4Br_` / `C4L^` | a plica (descending / ascending) on a brevis or longa. Its value is the note's own |
 | `A3Br~ G3Br` | `~` joins the note to the next in an oblique |
 | `G3Sb \| F3Sb` | an editor's tempus boundary: read like a dot of division, but not drawn. Use it only where the rules allow two readings and the edition settles it |
 

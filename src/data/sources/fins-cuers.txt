@@ -1,0 +1,23 @@
+title: Fins cuers doulz / Dame, je sui cilz
+composer: Guillaume de Machaut
+genre: Motet (M11)
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 424v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f870.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC II), tenor bars 1–18.
+mensuration: O        # tempus perfectum, prolatio minor
+modus: perfectus
+checked: yes
+
+[excerpt]
+voice: Tenor
+clef: C4
+image: /sources/fins-cuers-tenor.jpg
+# The two tall strokes after the clef are a sharp for the F at the end of the
+# first ligature, not rests; the same sign stands before the C later on.
+# Perfect modus: the opening ligature fills two whole longae (B, altered B, L).
+# "|" after it: Schrade keeps that F longa perfect, so the next brevis
+# imperfects the A longa instead.
+# Schrade prints the B before the last A as B flat; there's no flat in MS A.
+notes: F#3 [A3Br G3Br F3L] | [G3Br A3L] [G3Br D4L] C#4 [C4Br D4Br] C4Sb B3Br A3Sb G3Br G3L
+then: E3Br
+level: Expert

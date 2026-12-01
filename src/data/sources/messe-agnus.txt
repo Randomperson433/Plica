@@ -1,0 +1,22 @@
+title: Messe de Nostre Dame: Agnus Dei I
+composer: Guillaume de Machaut
+genre: Mass movement
+source: Paris, Bibliothèque nationale de France, fr. 1584 (Machaut MS A), f. 449v
+link: https://gallica.bnf.fr/ark:/12148/btv1b84490444/f920.item
+credit: Image: Source gallica.bnf.fr / BnF. Rhythm checked against Schrade's edition (PMFC III), tenor bars 1–5.
+mensuration: C        # tempus imperfectum, prolatio minor
+modus: perfectus
+checked: yes
+
+[excerpt]
+voice: Tenor
+clef: C5
+image: /sources/agnus-dei-tenor.jpg
+# The second note is a plica brevis descendens: two downward strokes, the left
+# one longer. Machaut's Mass is one of the last French works to use the plica.
+# Schrade sings it as C and then a short B flat.
+# The thin stroke after the third longa is a breve rest. "|" before it: Schrade
+# keeps that longa perfect and alters the E at the end of the ligature.
+notes: C4L C4Br_ [A3Br G3L] | br [F3Br G3Br F3Br~ E3Br]
+then: F3L
+level: Expert
