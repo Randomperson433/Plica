@@ -56,3 +56,21 @@ The rhythms come from the Josquin Research Project's scores
 (github.com/josquin-research-project/jrp-scores), which follow the New Josquin
 Edition. JRP doesn't mark ligatures or coloration in the Josquin files, so those
 are read from the facsimile.
+
+Images for white-notation pieces go in `public/sources/white/`.
+
+### Options for one voice
+
+These go in an `[excerpt]` block (the first block of a voice sets them for
+the whole voice):
+
+```
+mensuration: O.     # this voice's own sign, e.g. a tenor in ⊙ against O
+scale: 2            # augmentation or proportion against the other voices
+                    # (2 = each value twice as long; 2/3 = sesquialtera)
+canon: discantus    # mensuration canon: every excerpt with the same name is
+                    # one written staff read under a different sign
+```
+
+In a canon, write the same `notes:` in each reading. The staff shows all the
+signs, and the prompt says which one to read under.

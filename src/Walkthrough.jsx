@@ -16,14 +16,16 @@ const T = (k, y, extra = {}) => ({ k, y, ...extra })
 const R = (k, extra = {}) => ({ k, rest: true, ...extra })
 const C_ = (k, y, extra = {}) => ({ k, y, col: true, ...extra })
 const range = n => [...Array(n).keys()]
-const NAME = { X: 'maxima', L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima' }
+const NAME = { X: 'maxima', L: 'longa', B: 'brevis', S: 'semibrevis', M: 'minima', SM: 'semiminima', FU: 'fusa' }
 
 // ─── Illustrations ───────────────────────────────────────────────────────────
 // A mensural note drawn in SVG, centred on (x, y)
 function NoteGlyph({ k, x, y, red, hollow, s = 1 }) {
   const col = red ? RED : '#1c1b19'
-  const fill = hollow ? 'none' : col
-  const sw = hollow ? 1.6 : 0
+  // the semiminima and fusa are blackened even in white notation
+  const solid = !hollow || k === 'SM' || k === 'FU'
+  const fill = solid ? col : 'none'
+  const sw = solid ? 0 : 1.6
   const w = 15 * s, h = 13 * s
   if (k === 'L' || k === 'B' || k === 'X') {
     const bw = k === 'X' ? w * 2 : w
@@ -35,7 +37,8 @@ function NoteGlyph({ k, x, y, red, hollow, s = 1 }) {
   const d = `M${x},${y - h * 0.62} L${x + w * 0.45},${y} L${x},${y + h * 0.62} L${x - w * 0.45},${y} Z`
   return <g>
     <path d={d} fill={fill} stroke={col} strokeWidth={sw} />
-    {k === 'M' && <line x1={x} y1={y - h * 0.62} x2={x} y2={y - h * 0.62 - 24 * s} stroke={col} strokeWidth={1.5} />}
+    {(k === 'M' || k === 'SM' || k === 'FU') && <line x1={x} y1={y - h * 0.62} x2={x} y2={y - h * 0.62 - 24 * s} stroke={col} strokeWidth={1.5} />}
+    {k === 'FU' && <path d={`M${x},${y - h * 0.62 - 24 * s} q${7 * s},${3 * s} ${8 * s},${11 * s}`} fill="none" stroke={col} strokeWidth={1.5} />}
   </g>
 }
 
@@ -200,6 +203,10 @@ function mensurationTour(era) {
       { title: 'No time signatures, no fixed lengths', text: 'In mensural notation a note shape does not have a fixed length. A brevis can be worth **three** semibreves or **two**. **Mensuration** is the system that says which.', fig: TL([{ label: 'brevis, perfect', segs: Ss(3) }, { label: 'brevis, imperfect', segs: Ss(2) }]) },
       { title: 'Perfect and imperfect', text: 'Division into **three** is called **perfect**, after the Trinity; division into **two** is **imperfect**. Every level of the system is one or the other.', fig: { type: 'tree', hollow, levels: [{ k: 'B', n: 3, label: 'perfect: 3' }, { k: 'S' }] } },
       { title: 'The note values', text: 'From long to short: **maxima, longa, brevis, semibrevis, minima**. Each is divided into the next one down, in twos or threes.', fig: { tokens: [T('X', 4), T('L', 4), T('B', 4), T('S', 4), T('M', 4)], noLabels: true } },
+      ...(era === 'white' ? [
+        { title: 'Below the minima', text: 'White notation adds two smaller values, both always **imperfect**: a minima is two **semiminimae**, a semiminima two **fusae**. The semiminima is a blackened minima; the fusa adds a flag. At 1:4 they are a sixteenth and a thirty-second.', fig: { type: 'tree', hollow, levels: [{ k: 'M', n: 2, label: 'always 2' }, { k: 'SM', n: 2, label: 'always 2' }, { k: 'FU' }] } },
+        { title: 'Blackened, not colored', text: 'Two semiminimae look like two colored minims. A group of **three** blackened minims is usually coloration (three in the time of two); a **pair** is usually semiminimae.', fig: { tokens: [T('S', 4), T('SM', 5), T('SM', 4), T('S', 3), { type: 'gap' }, T('S', 4), C_('M', 4), C_('M', 5), C_('M', 4), T('S', 3)], noLabels: true } },
+      ] : []),
     ] },
     { name: 'Three levels', steps: [
       { title: 'Modus: longa into breves', text: '**Modus** says how many breves make a longa.', fig: { type: 'tree', hollow, levels: [{ k: 'L', n: 2, label: 'modus imperfectus' }, { k: 'B' }] } },

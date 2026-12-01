@@ -155,32 +155,48 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   )
 }
 
+const fracText = x => (Number.isInteger(x) ? String(x) : x === 2 / 3 ? '⅔' : x === 1.5 ? '3/2' : x === 0.5 ? '½' : String(+x.toFixed(3)))
+
 function question(piece, ex, findMens, rawLigs) {
+  const mens = ex.mens || piece.mens
+  const scaled = ex.scale && ex.scale !== 1
   const answer = ex.answer
   const bars = new Set()
   let acc = 0
-  const unit = baseTicks('B', piece.mens)
+  // an augmented voice is barred with the other voices
+  const unit = baseTicks('B', scaled ? piece.mens : mens)
   answer.forEach((v, k) => { acc += v; if (acc % unit === 0 && k < answer.length - 1) bars.add(k) })
   const lines = ex.clef.lines
   const prefix = [{ type: 'clef', pos: (lines - ex.clef.line) * 2, shape: ex.clef.shape }]
   const marks = keyPositions(ex.key, ex.clef)
   if (marks.length) prefix.push({ type: 'key', marks })
-  // white notation: the sign stands at the start of the voice, as in the source
-  if (piece.era === 'white' && ex.first) prefix.push({ type: 'sign', sign: piece.mens.sign })
+  // white notation: the sign stands at the start of the voice, as in the source;
+  // a canon staff carries every reading's sign
+  if (piece.era === 'white' && ex.first) {
+    const signs = ex.canonReadings ? ex.canonReadings.map(r => r.mens.sign) : [mens.sign]
+    signs.forEach(sign => prefix.push({ type: 'sign', sign }))
+  }
   const Staff = () => <Passage tokens={ex.tokens} prefix={prefix} lines={lines} era={piece.era} />
   const base = 'Read the staff in the manuscript and give each note its modern value at 1:4.'
   const tail = rawLigs
     ? ' The staff below follows the manuscript note for note, ligatures included: read each ligature yourself, one slot per note.'
     : ' The staff below follows the manuscript note for note, with ligatures written out under brackets.'
+  const canonText = ex.canonReadings && (
+    <> Mensuration canon: this one written staff is sung by {ex.canonReadings.length} voices, {ex.canonReadings.map((r, i) => <span key={i}>{i ? (i === ex.canonReadings.length - 1 ? ' and ' : ', ') : ''}{r.voice} under {rich(r.mens.symbol)}</span>)}. Read it now as {ex.voice.replace(/, staff \d+$/, '')}: {rich(mens.label)}.</>
+  )
+  const scaleText = scaled && (ex.scale > 1
+    ? <> This voice is sung in augmentation against the others: each written value lasts {fracText(ex.scale)} times as long. Give the values as they sound against the other voices.</>
+    : <> This voice is sung in proportion against the others: each written value lasts {fracText(ex.scale)} as long. Give the values as they sound against the other voices.</>)
+  const why = scaled ? ex.why.map(w => `${w ? w + '; ' : ''}× ${fracText(ex.scale)} against the other voices`) : ex.why
   return {
-    kind: 'custom', Component: SourceQuestion, era: piece.era, findMens, mens: piece.mens, Staff, lines,
+    kind: 'custom', Component: SourceQuestion, era: piece.era, findMens, mens, Staff, lines,
     tag: `${piece.composer} – ${piece.title} (${ex.voice})`,
-    prompt: <>{base} <span className="given">Mensuration: {rich(piece.mens.label)}.{tail}</span></>,
+    prompt: <>{base} <span className="given">{canonText || <>Mensuration: {rich(mens.label)}.</>}{scaleText}{tail}</span></>,
     image: <ManuscriptImage src={ex.image} link={ex.link} credit={piece.source} />,
     tokens: ex.tokens, prefix, answer, locked: ex.unscored,
     ligatures: ex.ligatures,
     rawLigs: rawLigs ? ex.ligatures.filter(L => L.spec) : null,
-    why: ex.why, names: ex.tokens.map(t => tokenName(t, piece.era)),
+    why, names: ex.tokens.map(t => tokenName(t, piece.era)),
     palette: paletteFor(answer, ex.tokens), bars,
     explanation: <span className="small">{piece.credit}{piece.checked ? '' : ' The rhythm comes from Plica’s rules engine and hasn’t yet been checked against a modern edition.'}</span>,
   }
@@ -222,7 +238,7 @@ export default function Sources() {
                 {piece.excerpts.map((ex, i) => (
                   <button key={ex.id} className="mode" onClick={() => setRun({ piece, start: i })}>
                     <span className={`mode-level diff-text-${ex.difficulty.rank}`}>{ex.difficulty.label}</span>
-                    <span className="mode-name">{ex.voice}</span>
+                    <span className="mode-name">{ex.voice}{(ex.canon || (ex.scale && ex.scale !== 1)) && <> · {rich(ex.mens.symbol)}</>}</span>
                     <span className="mode-desc">{ex.tokens.length} notes{ex.difficulty.reasons.length ? ` · ${ex.difficulty.reasons.join(', ')}` : ''}</span>
                   </button>
                 ))}

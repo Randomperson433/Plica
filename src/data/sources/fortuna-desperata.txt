@@ -1,0 +1,43 @@
+title: Missa Fortuna desperata
+composer: Josquin des Prez
+genre: Mass · Kyrie I
+source: Misse Josquin (Venice: Petrucci, 1502)
+credit: Rhythm from the Josquin Research Project (NJE 7.3), opening bars of each voice.
+mensuration: O|       # cut O (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/white/fortuna-desperata-superius.jpg
+# JRP bars 1–4
+# “|”: the rules alone would read this differently; JRP's reading needs a tempus boundary here. Check the facsimile for a dot of division.
+notes: F4Br F4M E4M C4Sb sb G4Sb A4Br A4Sb | A4Sb G4Br
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/white/fortuna-desperata-altus.jpg
+# JRP bars 1–4
+# “|”: the rules alone would read this differently; JRP's reading needs a tempus boundary here. Check the facsimile for a dot of division.
+notes: F3Br F3M G3M | A3Sb G3Br F3Sb sb C4Sb D4Sb B3Sb C4Sb
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/white/fortuna-desperata-tenor.jpg
+# JRP bars 1–11
+notes: br br F3Br F3Sb G3Sb A3Br G3Br F3Br sb C4Br D4Br B3Sb C4Sb D4Br
+
+[excerpt]
+voice: Bassus
+clef: F3           # provisional
+image: /sources/white/fortuna-desperata-bassus.jpg
+# JRP bars 1–4
+notes: F3Br D3M C3M F3M. E3Sm C3Br C4M. B3Sm A3Sm G3Sm A3M. G3Sm F3Sm E3Sm D3Sb E3Br

@@ -1,0 +1,35 @@
+title: Se la face ay pale
+composer: Guillaume Du Fay
+genre: Ballade
+source: Wolfenbüttel, Herzog August Bibliothek, Cod. Guelf. 287 Extrav. (Wolfenbüttel Chansonnier), ff. 40v–41
+credit: Rhythm from the Josquin Research Project (JRP Duf3015), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Oxford, Canon. misc. 213, ff. 53v–54 is older but may be in black notation; Laborde ff. 64v–65 is another white copy.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Cantus
+clef: C1           # provisional
+image: /sources/white/se-la-face-ay-pale-cantus.jpg
+# JRP bars 1–4
+notes: C5Br C5Sb D5Br E5Sb E5M D5M C5M B4Sb A4M B4Br sb
+
+[excerpt]
+voice: Tenor
+clef: C3           # provisional
+image: /sources/white/se-la-face-ay-pale-tenor.jpg
+# JRP bars 1–6
+notes: C4Br C4Sb B3Br A3Sb C4M D4M E4Sb F4Sb E4Sb D4Br C4Sb G3M A3Sb B3M C4Br sb
+
+[excerpt]
+voice: Contratenor
+clef: C4           # provisional
+image: /sources/white/se-la-face-ay-pale-contratenor.jpg
+# JRP bars 1–3
+notes: C3Br C3Sb G3Br C4Sb sb G4Sb D4Sb

@@ -1,0 +1,42 @@
+title: Missa Malheur me bat
+composer: Alexander Agricola
+genre: Mass · Kyrie I
+source: Vienna, Österreichische Nationalbibliothek, Cod. 1783, f. 65v
+credit: Rhythm from the Josquin Research Project (JRP Agr1004a), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Also in Petrucci’s Misse Alexandri Agricole (1504), partbooks.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/white/malheur-me-bat-superius.jpg
+# JRP bars 1–3
+notes: E4Br G4Sb A4M B4M C5Sb B4M G4Sb F4Sm E4Sm D4M G4Br
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/white/malheur-me-bat-altus.jpg
+# JRP bars 1–3
+notes: E3Sb E3M B3Sb B3M C4Sm. B3Fu E4Sb D4M. C4Fu B3Fu C4M D4Br D4Sb
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/white/malheur-me-bat-tenor.jpg
+# JRP bars 1–7
+notes: E3L B3Br C4Br B3Br G3Sb A3Br G3Sb E3Br F3Sb
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+image: /sources/white/malheur-me-bat-bassus.jpg
+# JRP bars 1–3
+notes: E3Br E3Sb C3Sb. B2M A2Sb G2Br G2Sb

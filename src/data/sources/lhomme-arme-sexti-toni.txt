@@ -17,7 +17,7 @@ draft: yes        # shown only in `npm run dev` until the facsimile is in
 voice: Superius
 clef: C1           # provisional
 key: Bb           # provisional
-image: /sources/lhomme-arme-sexti-toni-superius.jpg
+image: /sources/white/lhomme-arme-sexti-toni-superius.jpg
 # JRP bars 1–8
 notes: br F4Br F4Sb F4Sb Bb4Sb. A4M A4Sb. F4Sb E4Sm D4Sm C4Sb D4Sb. C4M C4Sb sb G4Sb A4Sb Bb4Br A4Br
 
@@ -25,7 +25,7 @@ notes: br F4Br F4Sb F4Sb Bb4Sb. A4M A4Sb. F4Sb E4Sm D4Sm C4Sb D4Sb. C4M C4Sb sb 
 voice: Altus
 clef: F3           # provisional
 key: Bb           # provisional
-image: /sources/lhomme-arme-sexti-toni-altus.jpg
+image: /sources/white/lhomme-arme-sexti-toni-altus.jpg
 # JRP bars 1–7
 notes: F3Br F3Sb F3Sb Bb3Sb. A3M A3Sb G3M F3M G3Sb F3Br F3M G3M A3Sb Bb3Sb Bb2Sb C3Sb D3Sb Bb2Sb C3M D3M E3Br
 
@@ -33,7 +33,7 @@ notes: F3Br F3Sb F3Sb Bb3Sb. A3M A3Sb G3M F3M G3Sb F3Br F3M G3M A3Sb Bb3Sb Bb2Sb
 voice: Tenor
 clef: C4           # provisional
 key: Bb           # provisional
-image: /sources/lhomme-arme-sexti-toni-tenor.jpg
+image: /sources/white/lhomme-arme-sexti-toni-tenor.jpg
 # JRP bars 1–10
 notes: br br br br F3Br F3Sb F3Sb Bb3Sb. A3M A3Sb G3Br F3Sb sb C4Br C4Sb. A3M Bb3M C4M F3Sb
 
@@ -41,6 +41,6 @@ notes: br br br br F3Br F3Sb F3Sb Bb3Sb. A3M A3Sb G3Br F3Sb sb C4Br C4Sb. A3M Bb
 voice: Bassus
 clef: F5           # provisional
 key: Bb           # provisional
-image: /sources/lhomme-arme-sexti-toni-bassus.jpg
+image: /sources/white/lhomme-arme-sexti-toni-bassus.jpg
 # JRP bars 1–9
 notes: br br br F2Br F2Sb F2Sb Bb2Sb. A2M A2Sb G2Br F2Sb sb Eb2Sb F2Sb. G2M A2M Bb2M C3Sb. D3M E3M F3M

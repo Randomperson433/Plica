@@ -1,0 +1,53 @@
+title: Missa prolationum
+composer: Johannes Ockeghem
+genre: Mass · Kyrie I · mensuration canon
+source: Vatican City, Biblioteca Apostolica Vaticana, Chigi C.VIII.234 (Chigi Codex)
+credit: Rhythm from the Josquin Research Project (JRP Oke1011a), opening bars of each voice.
+mensuration: C        # tempus imperfectum, prolatio minor (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Two written staves, each sung by two voices under different signs: the discantus pair under C and O, the contra pair under C· and ⊙. The minim is the same in every voice.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Discantus I
+mensuration: C
+canon: discantus
+clef: C1           # provisional
+image: /sources/white/prolationum-discantus-i.jpg
+# JRP bars 1–6
+notes: F4Br C4Br F4Br A4Br sb E4Sb F4Br E4Sb C4Sb C4Sb sb F4Br
+
+[excerpt]
+voice: Discantus II
+mensuration: O
+canon: discantus
+clef: C1           # provisional
+image: /sources/white/prolationum-discantus-ii.jpg
+# JRP bars 1–8
+# “|”: the rules alone would read this differently; JRP's reading needs a tempus boundary here. Check the facsimile for a dot of division.
+notes: F4Br C4Br F4Br A4Br sb E4Sb F4Br | E4Sb C4Sb C4Sb sb F4Br
+
+[excerpt]
+voice: Contra I
+mensuration: C.
+canon: contra
+clef: C4           # provisional
+key: Bb           # provisional
+image: /sources/white/prolationum-contra-i.jpg
+# JRP bars 1–4
+notes: F3Br A3Sb F3Sb C4Br A3Sb F3Sb
+
+[excerpt]
+voice: Contra II
+mensuration: O.
+canon: contra
+clef: C4           # provisional
+key: Bb           # provisional
+image: /sources/white/prolationum-contra-ii.jpg
+# JRP bars 1–6
+notes: F3Br A3Sb F3Sb C4Br A3Sb F3Sb

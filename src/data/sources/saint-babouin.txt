@@ -1,0 +1,42 @@
+title: Nous sommes de l’ordre de Saint Babouin
+composer: Loyset Compère
+genre: Chanson
+source: Harmonice musices Odhecaton A (Venice: Petrucci, 1501), no. 39
+credit: Rhythm from the Josquin Research Project (JRP Com3028), opening bars of each voice.
+mensuration: C|       # cut C (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Fusae in every voice.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/white/saint-babouin-superius.jpg
+# JRP bars 1–7
+notes: br br C5M C5M B4M C5M D5Sb E5Sb C5M. B4Fu A4Fu G4M C5M C5M B4M C5Br sb
+
+[excerpt]
+voice: Altus
+clef: C2           # provisional
+image: /sources/white/saint-babouin-altus.jpg
+# JRP bars 1–7
+notes: br br br F4M F4M E4M G4M A4M F4M G4M A4M G4M G4M E4M. D4Fu C4Fu G4Br
+
+[excerpt]
+voice: Tenor
+clef: C3           # provisional
+image: /sources/white/saint-babouin-tenor.jpg
+# JRP bars 1–6
+notes: C4M C4M B3M C4M D4Sb E4Sb C4M. B3Fu A3Fu G3M C4M C4M B3M C4Sb C4M. D4Sm E4M F4M D4Sb C4M m
+
+[excerpt]
+voice: Bassus
+clef: F3           # provisional
+image: /sources/white/saint-babouin-bassus.jpg
+# JRP bars 1–7
+notes: br F3M F3M E3M G3M A3M F3M G3M F3M E3M D3M C3Sb F3Sb C4M F3M G3Sb C3Br sb

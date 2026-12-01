@@ -149,20 +149,25 @@ export function parsePiece(text, fileName = '') {
   for (const [voice, list] of Object.entries(byVoice)) {
     const all = list.flatMap(e => e.tokens)
     const tail = list[list.length - 1].then
-    const res = parse([...all, ...tail], mens, { relaxed: true, lenient: true, partial: true, colorImperfect: /imperf/i.test(meta.coloration || '') })
+    // a voice may have its own sign (mensuration canons, a tenor in ⊙ against O)
+    const vh = list[0].h
+    const vmens = vh.mensuration ? mensFromCode(vh.mensuration, vh.modus || meta.modus) : mens
+    // augmentation / proportion against the other voices, e.g. "2" or "2/3"
+    const scale = (([a, b = 1]) => Number(a) / Number(b))((vh.scale || '1').split('/'))
+    const res = parse([...all, ...tail], vmens, { relaxed: true, lenient: true, partial: true, colorImperfect: /imperf/i.test(meta.coloration || '') })
     if (!res.ok) { errors.push(`${pieceId} · ${voice}: ${res.reason} (note ${res.at + 1})`); continue }
-    const unit = baseTicks('B', mens)
+    const unit = baseTicks('B', vmens)
     let k = 0
     list.forEach((e, si) => {
       const n = e.tokens.length
-      const answer = res.vals.slice(k, k + n)
+      const answer = res.vals.slice(k, k + n).map(v => Math.round(v * scale))
       const why = res.why.slice(k, k + n)
       const unscored = new Set()
       const isLast = si === list.length - 1
       const endTick = res.pos[k + n - 1] + res.vals[k + n - 1]
       const lastK = e.tokens[n - 1].k
       const PARENT = { M: 'S', S: 'B', B: 'L', L: 'L' }
-      const couldChange = !e.tokens[n - 1].col && (isPerfectLevel(lastK, mens) || isPerfectLevel(PARENT[lastK], mens))
+      const couldChange = !e.tokens[n - 1].col && (isPerfectLevel(lastK, vmens) || isPerfectLevel(PARENT[lastK], vmens))
       if (isLast && !tail.length && endTick % unit !== 0 && !e.tokens[n - 1].rest && couldChange) {
         unscored.add(n - 1)
         why[n - 1] = 'not scored: its value depends on what comes after this staff'
@@ -194,11 +199,12 @@ export function parsePiece(text, fileName = '') {
         if (lig) out.lig = j === lig.start ? 'start' : j === lig.end ? 'end' : 'mid'
         return out
       })
-      const difficulty = rateExcerpt(e.tokens, answer, why, res.pos.slice(k, k + n), mens, ligatures, era)
+      const difficulty = rateExcerpt(e.tokens, answer, why, res.pos.slice(k, k + n), vmens, ligatures, era, { scale, canon: !!vh.canon })
       excerpts.push({
         id: `${pieceId}-${voice.toLowerCase().replace(/\W+/g, '-')}-${si + 1}`,
         voice: voice + (list.length > 1 ? `, staff ${si + 1}` : ''),
         first: si === 0,
+        mens: vmens, scale, canon: vh.canon || null,
         level: difficulty.label, difficulty,
         image: e.h.image || meta.image,
         link: e.h.link || meta.link,
@@ -209,6 +215,10 @@ export function parsePiece(text, fileName = '') {
       k += n
     })
   }
+  // mensuration canons: the readings of one written staff, in file order
+  const groups = {}
+  excerpts.forEach(ex => { if (ex.canon) (groups[ex.canon] ||= []).push(ex) })
+  excerpts.forEach(ex => { if (ex.canon) ex.canonReadings = groups[ex.canon].filter(x => x.first).map(x => ({ voice: x.voice.replace(/, staff \d+$/, ''), mens: x.mens })) })
   return {
     id: pieceId,
     title: meta.title || pieceId, composer: meta.composer || '', genre: meta.genre || '',
@@ -223,7 +233,7 @@ export function parsePiece(text, fileName = '') {
 // Rated from what the staff actually asks of the reader: ligatures, context
 // rules, coloration, syncopation, dots, plicae, mensuration and length.
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert']
-export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'black') {
+export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'black', extra = {}) {
   const Bt = baseTicks('B', mens), St = baseTicks('S', mens)
   const count = re => why.filter(w => re.test(w || '')).length
   const notes = tokens.filter(t => !t.rest).length
@@ -251,10 +261,12 @@ export function rateExcerpt(tokens, answer, why, pos, mens, ligatures, era = 'bl
   // a short hard one; then fixed costs for the kinds of reading involved
   const events = ligatures.length * 0.8 + hardLig * 0.8 + ligNotes * 0.15 + imp * 0.9 + alt * 1.3 +
     Math.min(colored, 8) * 0.4 + Math.min(sync, 8) * 0.6 + hardDots * 0.8 + (era === 'white' ? addDots * 0.25 : 0) + plica * 1.5
-  const kinds = (colored ? 3 : 0) + (sync ? 2 : 0) + (plica ? 1.5 : 0) + (hardDots ? 1 : 0) +
+  const kinds = (extra.canon ? 2 : 0) + (extra.scale && extra.scale !== 1 ? 2.5 : 0) + (colored ? 3 : 0) + (sync ? 2 : 0) + (plica ? 1.5 : 0) + (hardDots ? 1 : 0) +
     (mens.p === 3 ? 1.5 : 0) + ((mens.m || 2) === 3 ? 2 : 0)
   const score = events / Math.sqrt(Math.max(1, notes / 14)) + kinds + Math.min(notes, 40) / 20
   const reasons = []
+  if (extra.canon) reasons.push('mensuration canon')
+  if (extra.scale && extra.scale !== 1) reasons.push(extra.scale > 1 ? 'augmentation' : 'proportion')
   if (ligatures.length) reasons.push(`${ligatures.length} ligature${ligatures.length > 1 ? 's' : ''}`)
   if (imp + alt) reasons.push([imp && `${imp} imperfection${imp > 1 ? 's' : ''}`, alt && `${alt} alteration${alt > 1 ? 's' : ''}`].filter(Boolean).join(', '))
   if (colored) reasons.push('coloration')

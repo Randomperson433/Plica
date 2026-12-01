@@ -3,7 +3,7 @@ composer: Josquin des Prez
 genre: Frottola
 source: Frottole libro tertio (Venice: Petrucci, 1505), ff. 61v–62. Munich, Bayerische Staatsbibliothek, Rar. 878/3
 credit: Rhythm from the Josquin Research Project (NJE 28.12), opening bars of each voice.
-mensuration: C|       # cut C: tempus imperfectum, prolatio minor, diminished (2/4 at 1:4)
+mensuration: C|       # cut C (2/4 at 1:4)
 notation: white
 checked: yes
 draft: yes        # shown only in `npm run dev` until the facsimile is in
@@ -16,27 +16,27 @@ draft: yes        # shown only in `npm run dev` until the facsimile is in
 [excerpt]
 voice: Superius
 clef: C1           # provisional
-image: /sources/el-grillo-superius.jpg
+image: /sources/white/el-grillo-superius.jpg
 # JRP bars 1–6
 notes: A4Br G4Sb F4Sb E4Sb m G4M G4M G4M F4M F4M G4Sb G4M G4M G4M G4M G4M G4M
 
 [excerpt]
 voice: Altus
 clef: C3           # provisional
-image: /sources/el-grillo-altus.jpg
+image: /sources/white/el-grillo-altus.jpg
 # JRP bars 1–10
 notes: F4Br D4Br G3Sb m D4M D4M D4M D4M D4M D4Sb D4M D4M E4M E4M E4M E4M E4Sb C4M. D4Sm E4Sb C4M. D4Sm E4Sb C4M. D4Sm E4L
 
 [excerpt]
 voice: Tenor
 clef: C4           # provisional
-image: /sources/el-grillo-tenor.jpg
+image: /sources/white/el-grillo-tenor.jpg
 # JRP bars 1–10
 notes: C4Br B3Sb A3M. B3Sm C4Sb m B3M B3M B3M A3M A3M G3Sb G3M G3M G3M G3M C4M C4M C4M. D4Sm E4Sb C4M. D4Sm E4Sb C4M. D4Sm E4Sb C4L
 
 [excerpt]
 voice: Bassus
 clef: F4           # provisional
-image: /sources/el-grillo-bassus.jpg
+image: /sources/white/el-grillo-bassus.jpg
 # JRP bars 1–6
 notes: F3Br G3Sb D3Sb C3Sb m G2M G2M G2M D3M D3M G2Sb G2M G2M C3M C3M C3M C3M

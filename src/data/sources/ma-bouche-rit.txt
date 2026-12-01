@@ -1,0 +1,35 @@
+title: Ma bouche rit
+composer: Johannes Ockeghem
+genre: Virelai
+source: Dijon, Bibliothèque municipale, MS 517 (Dijon Chansonnier), ff. 9v–10bis
+credit: Rhythm from the Josquin Research Project (JRP Oke3011), opening bars of each voice.
+mensuration: C        # tempus imperfectum, prolatio minor (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Also in the Odhecaton (1501), ff. 59v–60, if that copy is easier to get.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Discantus
+clef: C1           # provisional
+image: /sources/white/ma-bouche-rit-discantus.jpg
+# JRP bars 1–8
+notes: A4Br E4Sb E4Sb A4Sb A4Sb G4Sb G4Sb C5Sb C5Sb B4Sb C5M D5Sb C5M A4Sb B4Sb E4Sb
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/white/ma-bouche-rit-tenor.jpg
+# JRP bars 1–8
+notes: br br A3Br E3Sb E3Sb A3Sb A3Sb G3M. F3Sm E3M D3M G3M A3M C4M. B3Sm G3Sb sb
+
+[excerpt]
+voice: Contra
+clef: C3           # provisional
+image: /sources/white/ma-bouche-rit-contra.jpg
+# JRP bars 1–6
+notes: A3Sb A3Sb A3Sb C4Sb. A3M C4M. D4Sm E4Br E4Sb. C4M D4Sb sb

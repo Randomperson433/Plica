@@ -141,6 +141,11 @@ function MensurationGuide() {
         </>
       ) : (
         <>
+          <h2>Below the minima: semiminima and fusa</h2>
+          <p>White notation has two values smaller than the minima, and both are always imperfect: a minima is two <b>semiminimae</b>, and a semiminima is two <b>fusae</b>. A semiminima is a minima with its head filled in; a fusa is a filled minima with a flag. A dot after either adds half, as after any other note: a dotted minima and a semiminima make up a semibrevis under C. At 1:4 a semiminima is a sixteenth note and a fusa a thirty-second.</p>
+          <Passage tokens={[T('M', 4), T('SM', 4), T('SM', 3), T('FU', 4), T('FU', 3), T('FU', 2), T('FU', 3), { type: 'gap' }, R('M'), R('SM'), R('FU')]} prefix={[CLEF]} />
+          <p className="gcap">A minima, two semiminimae, four fusae; then their rests.</p>
+          <Callout kind="warn">Blackened minims are not always semiminimae. In a group of three they are usually colored minims (three in the time of two); see the <Link to="/guide/coloration">Coloration guide</Link>.</Callout>
           <h2>Fifteenth century: signs, strokes and numbers</h2>
           <p>By now the sign is normally written. Early in the century C· is the most common; from the second quarter, O takes over. Two families of signs join the basic four.</p>
           <h3>Cut signs (diminution)</h3>

@@ -1,0 +1,38 @@
+title: Quant ce viendra
+composer: Antoine Busnoys
+genre: Rondeau
+source: Dijon, Bibliothèque municipale, MS 517 (Dijon Chansonnier)
+credit: Rhythm from the Josquin Research Project (JRP Bus3073), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# Folio still to find; JRP has two contratenor spines and these notes follow the first.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Cantus
+clef: C1           # provisional
+key: Bb           # provisional
+image: /sources/white/quant-ce-viendra-cantus.jpg
+# JRP bars 1–5
+notes: sb sb G4Sb G4Sb. F4M D4M E4M F4Sb G4Sb A4Sb Bb4Sb G4M A4M. G4Sm F4Sm E4Sm D4Br sb
+
+[excerpt]
+voice: Tenor
+clef: C3           # provisional
+key: Bb           # provisional
+image: /sources/white/quant-ce-viendra-tenor.jpg
+# JRP bars 1–5
+notes: sb sb G3Sb G3Sb Bb3Sb. C4M D4Sb Bb3M C4Sb A3M G3Sb C4Sb. A3M Bb3Br sb
+
+[excerpt]
+voice: Contratenor
+clef: F4           # provisional
+key: Bb Eb           # provisional
+image: /sources/white/quant-ce-viendra-contratenor.jpg
+# JRP bars 1–5
+notes: sb sb G2Sb C3M. Bb2Sm G2Sb G3M Eb3M D3Sb Eb3Sb F3Sb m G3M Eb3M C3M D3Sb G2Br sb

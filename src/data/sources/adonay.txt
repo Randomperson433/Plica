@@ -1,0 +1,46 @@
+title: Adonay sanctissime domine deus
+composer: Gaspar van Weerbeke
+genre: Motet
+source: Motetti A (Venice: Petrucci, 1502), f. B7v
+credit: Rhythm from the Josquin Research Project (JRP Gas0412), opening bars of each voice.
+mensuration: C|       # cut C (2/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+# JRP marks the ligatures in this one.
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+key: Bb           # provisional
+image: /sources/white/adonay-superius.jpg
+# JRP bars 1–8
+notes: br G4Br Bb4Sb. G4M D5Sb D5Sm C5Sm Bb4Sm A4Sm G4Sb. F4Sm E4Sm [F4Br Bb4Br] A4Sb G4M
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+key: Bb           # provisional
+image: /sources/white/adonay-altus.jpg
+# JRP bars 1–7
+notes: G3Br Bb3Sb. G3M D4Sb D4Sm C4Sm Bb3Sm A3Sm G3Br sb G3Sb A3Br G3Sb
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+key: Bb           # provisional
+image: /sources/white/adonay-tenor.jpg
+# JRP bars 1–9
+notes: br br G3Br Bb3Sb. G3M Bb3Sb C4Sb D4Br D4Sb. Bb3M C4Sb Bb3M A3M C4Sb D4Sb
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+key: Bb           # provisional
+image: /sources/white/adonay-bassus.jpg
+# JRP bars 1–7
+notes: br br br G3Br E3Sb E3Sb D3Br sb G3Sb

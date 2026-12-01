@@ -1,0 +1,41 @@
+title: Missa La sol fa re mi
+composer: Josquin des Prez
+genre: Mass · Kyrie I
+source: Misse Josquin (Venice: Petrucci, 1502)
+credit: Rhythm from the Josquin Research Project (NJE 11.2), opening bars of each voice.
+mensuration: O        # tempus perfectum, prolatio minor (3/4 at 1:4)
+notation: white
+checked: yes
+draft: yes        # shown only in `npm run dev` until the facsimile is in
+#
+# DRAFT. Notes and rhythm come from JRP and are checked by the engine. Still to
+# read from the facsimile: clef, key signature, where each staff breaks, ligatures,
+# how the opening rests are written (breve or longa rests), and any variant from JRP.
+
+[excerpt]
+voice: Superius
+clef: C1           # provisional
+image: /sources/white/la-sol-fa-re-mi-superius.jpg
+# JRP bars 1–5
+notes: A4Br G4Sb F4Br D4Sb E4Sb A4Sb G4Sb F4Br D4Sb E4M G4M. F4Sm G4M A4M B4M
+
+[excerpt]
+voice: Altus
+clef: C3           # provisional
+image: /sources/white/la-sol-fa-re-mi-altus.jpg
+# JRP bars 1–3
+notes: A3Br B3M C4M D4Sb m A3M B3M D4M C4M A3Sb G3Sm F3Sm E3Sb
+
+[excerpt]
+voice: Tenor
+clef: C4           # provisional
+image: /sources/white/la-sol-fa-re-mi-tenor.jpg
+# JRP bars 1–8
+notes: br br br br E4Br D4Sb C4Br A3Sb B3Sb E4Sb D4Sb C4Sb. A3M B3Sb
+
+[excerpt]
+voice: Bassus
+clef: F4           # provisional
+image: /sources/white/la-sol-fa-re-mi-bassus.jpg
+# JRP bars 1–13
+notes: br br br br br br br br A3Br G3Sb F3Br D3Sb E3Sb A3Sb G3Sb F3Br D3Sb E3Br
