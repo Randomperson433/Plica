@@ -89,6 +89,7 @@ export default function Home() {
               <div className="home-links">
                 <span className="home-play">Practice →</span>
                 {!g.noGuide && <Link to={`/guide/${g.id}`} onClick={e => e.stopPropagation()}>Read the guide</Link>}
+                {!g.noGuide && <Link to={`/guide/${g.id}?view=steps`} onClick={e => e.stopPropagation()}>Step by step</Link>}
               </div>
             </div>
           </div>
