@@ -1,0 +1,17 @@
+title: En attendant esperance conforte
+composer: Jacob Senleches
+genre: Ballade
+source: Modena, Biblioteca Estense, α.M.5.24, ff. 39v–40r
+credit: Image: Modena, Biblioteca Estense Universitaria. Rhythm checked against the modern edition, tenor bars 1–9. The cantus and contratenor use void red notes, flagged notes and dragmas at 4:3 and 3:5, which the excerpts don't cover yet.
+mensuration: C.       # tempus imperfectum, prolatio maior (6/8 at 1:4)
+key: Bb
+checked: yes
+
+[excerpt]
+voice: Tenor
+clef: C3
+image: /sources/en-attendant-tenor.jpg
+# Unlike the upper voices, the tenor is plain black notation.
+# The two minims before the third ligature: the second is altered.
+notes: A3Sb [D4Br~ A3Br] Bb3Sb [C4Sb~ G3Sb] C4M Bb3M A3Sb [G3Sb A3Sb~ G3Br] [D4Sb F4Sb~ C4Br]
+level: Medium
