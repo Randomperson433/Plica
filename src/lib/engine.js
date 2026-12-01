@@ -455,6 +455,30 @@ function ctok(code) {
   return t
 }
 
+// Six, nine… small notes next to a large note that could be imperfected have
+// no single agreed reading (2 1 | 1 1 1 | 1 2 vs whole perfections), so the
+// generated exercises leave them out, as the guide promises.
+function ambiguousRun(tokens, vals, mens) {
+  // count with the minim level already worked out (alterations of minims under ⊙)
+  const low = mens.p === 3 && mens.t === 3 ? parse(tokens, { ...mens, t: 2 }, { relaxed: true, lenient: true }).vals : null
+  const levels = []
+  if (mens.p === 3) levels.push(2)
+  if (mens.t === 3) levels.push(1)
+  for (const R of levels) {
+    const unit = baseTicks(KIND_AT[R + 1], mens)
+    const anchors = [-1, ...tokens.flatMap((t, i) => (RANK[t.k] <= R ? [i] : [])), tokens.length]
+    const plainLarge = i => i >= 0 && i < tokens.length && !tokens[i].rest && !tokens[i].col && RANK[tokens[i].k] === R
+    for (let a = 0; a < anchors.length - 1; a++) {
+      const x = anchors[a], y = anchors[a + 1]
+      let sum = 0
+      for (let i = x + 1; i < y; i++) sum += R === 1 && low ? low[i] : baseTicks(tokens[i].k, mens) * (tokens[i].col ? 2 / 3 : 1)
+      const u = Math.round(sum / unit)
+      if (u >= 6 && u % 3 === 0 && (plainLarge(x) || plainLarge(y))) return true
+    }
+  }
+  return false
+}
+
 export function genColoration(difficulty, mensId) {
   for (let tries = 0; tries < 3000; tries++) {
     const hard = difficulty === 'expert'
@@ -472,7 +496,7 @@ export function genColoration(difficulty, mensId) {
     const toks = chunks.flat().map(ctok)
     if (toks[toks.length - 1].k === 'M') continue
     const res = parse(toks, rec.mens)
-    if (!res.ok) continue
+    if (!res.ok || ambiguousRun(toks, res.vals, rec.mens)) continue
     return { tokens: addPitches(toks), mens: rec.mens, res }
   }
   return null

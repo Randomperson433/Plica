@@ -115,7 +115,8 @@ function MensurationStep({ mens, onDone }) {
 
 function SourceQuestion({ q, onAnswer, onNext, last }) {
   const ligs = q.ligatures.filter(L => L.spec)
-  const steps = [...(q.findMens ? ['mens'] : []), ...(ligs.length ? ['lig'] : []), 'rhythm']
+  // challenge: ligatures stay as written, read straight into the rhythm
+  const steps = [...(q.findMens ? ['mens'] : []), ...(ligs.length && !q.rawLigs ? ['lig'] : []), 'rhythm']
   const [si, setSi] = useState(0)
   // earlier steps' points: [right, out of]
   const [pts, setPts] = useState([0, 0])
@@ -152,7 +153,7 @@ function SourceQuestion({ q, onAnswer, onNext, last }) {
   )
 }
 
-function question(piece, ex, findMens) {
+function question(piece, ex, findMens, rawLigs) {
   const answer = ex.answer
   const bars = new Set()
   let acc = 0
@@ -164,7 +165,9 @@ function question(piece, ex, findMens) {
   if (marks.length) prefix.push({ type: 'key', marks })
   const Staff = () => <Passage tokens={ex.tokens} prefix={prefix} lines={lines} era={piece.era} />
   const base = 'Read the staff in the manuscript and give each note its modern value at 1:4.'
-  const tail = ' The staff below follows the manuscript note for note, with ligatures written out under brackets.'
+  const tail = rawLigs
+    ? ' The staff below follows the manuscript note for note, ligatures included: read each ligature yourself, one slot per note.'
+    : ' The staff below follows the manuscript note for note, with ligatures written out under brackets.'
   return {
     kind: 'custom', Component: SourceQuestion, era: piece.era, findMens, mens: piece.mens, Staff, lines,
     tag: `${piece.composer} – ${piece.title} (${ex.voice})`,
@@ -172,19 +175,23 @@ function question(piece, ex, findMens) {
     image: <ManuscriptImage src={ex.image} link={ex.link} credit={piece.source} />,
     tokens: ex.tokens, prefix, answer, locked: ex.unscored,
     ligatures: ex.ligatures,
+    rawLigs: rawLigs ? ex.ligatures.filter(L => L.spec) : null,
     why: ex.why, names: ex.tokens.map(t => tokenName(t, piece.era)),
     palette: paletteFor(answer, ex.tokens), bars,
     explanation: <span className="small">{piece.credit}{piece.checked ? '' : ' The rhythm comes from Plica’s rules engine and hasn’t yet been checked against a modern edition.'}</span>,
   }
 }
 
-function readPref() { try { return localStorage.getItem('plica-find-mens') === '1' } catch { return false } }
+function readPref(key = 'plica-find-mens') { try { return localStorage.getItem(key) === '1' } catch { return false } }
+function writePref(key, v) { try { localStorage.setItem(key, v ? '1' : '0') } catch { /* storage unavailable */ } }
 
 export default function Sources() {
   const { era } = useEra()
   const [run, setRun] = useState(null)
   const [findMens, setFindMens] = useState(readPref)
-  const toggle = v => { setFindMens(v); try { localStorage.setItem('plica-find-mens', v ? '1' : '0') } catch { /* storage unavailable */ } }
+  const toggle = v => { setFindMens(v); writePref('plica-find-mens', v) }
+  const [rawLigs, setRawLigs] = useState(() => readPref('plica-raw-ligs'))
+  const toggleRaw = v => { setRawLigs(v); writePref('plica-raw-ligs', v) }
   return (
     <Shell title="From the sources" accent={ACCENT} onTitle={() => setRun(null)}>
       {era === 'white' && !run ? (
@@ -199,6 +206,10 @@ export default function Sources() {
           <label className="check">
             <input type="checkbox" checked={findMens} onChange={e => toggle(e.target.checked)} />
             <span>Work out the mensuration myself <span className="check-sub">Otherwise it’s given with each staff.</span></span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={rawLigs} onChange={e => toggleRaw(e.target.checked)} />
+            <span>Keep the ligatures as written <span className="check-sub">Challenge: no ligature step and no brackets. Read each ligature yourself straight into the rhythm.</span></span>
           </label>
           {PIECES.filter(p => p.excerpts.length).map(piece => (
             <div key={piece.id} className="src-piece">
@@ -221,7 +232,7 @@ export default function Sources() {
         </>
       ) : (
         <Runner key={run.piece.id + run.start} total={run.piece.excerpts.length - run.start}
-          make={i => question(run.piece, run.piece.excerpts[run.start + i], findMens)}
+          make={i => question(run.piece, run.piece.excerpts[run.start + i], findMens, rawLigs)}
           onExit={() => setRun(null)} endNote={() => 'Straight from the manuscript.'} />
       )}
     </Shell>

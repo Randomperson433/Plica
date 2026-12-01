@@ -225,3 +225,6 @@ a { color: inherit; }
 .pct-big { font-size: 44px; padding: 4px 22px; border-radius: 18px; }
 .summary-count { font-family: var(--sans); color: var(--muted); margin: 6px 0 0; }
 .pip.scored { opacity: 1; }
+
+.slot-row { display: flex; gap: 4px; justify-content: center; }
+.slot-row .slot { min-width: 32px; }

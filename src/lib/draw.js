@@ -14,6 +14,7 @@ export const yOf = pos => STAFF_TOP + pos * SP / 2
 
 // widths of a column for each glyph
 export function glyphWidth(t) {
+  if (t.type === 'rawlig') return rawLigWidth(t)
   if (t.type === 'sign') return 3.4 * SP
   if (t.type === 'clef') return 2 * SP
   if (t.type === 'letter') return 3.6 * SP
@@ -26,6 +27,84 @@ export function glyphWidth(t) {
   if (t.acc) w += 1 * SP
   if (t.preAcc) w += 1 * SP
   return w
+}
+
+// ─── A ligature as written, in staff coordinates ─────────────────────────────
+// notes: tokens with y (staff position), col, dot, preAcc; spec: shape from
+// sourcefmt (obliquePairs, upStemFirst, downStemFirstLeft, downStemLastRight).
+// The shape is drawn compactly, as in the sources; the column is widened so
+// one answer slot per note fits underneath.
+const LW_ = SP * 0.98
+function rawLigLayout(t) {
+  const n = t.notes.length
+  const oblFirst = new Set((t.spec.obliquePairs || []).map(p => p[0]))
+  const pad = t.notes[0].preAcc || t.notes[0].acc ? SP * 1.1 : SP * 0.3
+  const xs = [pad]
+  for (let i = 1; i < n; i++) {
+    const gap = oblFirst.has(i - 1) ? LW_ * 1.9 : LW_
+    const dot = t.notes[i - 1].dot ? SP * 0.7 : 0
+    const acc = t.notes[i].preAcc || t.notes[i].acc ? SP * 1 : 0
+    xs.push(xs[i - 1] + gap + dot + acc)
+  }
+  const inner = xs[n - 1] + LW_ + (t.notes[n - 1].dot ? SP * 0.8 : 0) + SP * 0.3
+  return { xs, inner }
+}
+export function rawLigWidth(t) { return Math.max(rawLigLayout(t).inner, t.notes.length * (t.slotW || 36)) }
+
+function drawRawLigature(ctx, t, x0, w, era) {
+  const { xs, inner } = rawLigLayout(t)
+  const off = x0 + (w - inner) / 2
+  const notes = t.notes, n = notes.length, sp = t.spec
+  const oblFirst = new Set((sp.obliquePairs || []).map(p => p[0]))
+  const oblSecond = new Set((sp.obliquePairs || []).map(p => p[1]))
+  const h = SP * 0.98, TH = h * 0.25, TAIL = SP * 2.9
+  const hollow = era === 'white'
+  const color = i => (era === 'black' && notes[i].col ? RED : INK)
+  const solid = i => !hollow || (era === 'white' && notes[i].col)
+  const X = i => off + xs[i], Y = i => yOf(notes[i].y ?? 4) - h / 2
+  const box = i => {
+    ctx.fillStyle = color(i)
+    if (solid(i)) { ctx.fillRect(X(i), Y(i), LW_, h); return }
+    ctx.fillRect(X(i), Y(i), LW_, TH); ctx.fillRect(X(i), Y(i) + h - TH, LW_, TH)
+    ctx.fillRect(X(i), Y(i), 1.1, h); ctx.fillRect(X(i) + LW_ - 1.1, Y(i), 1.1, h)
+  }
+  const oblique = i => {
+    const xa = X(i), ya = Y(i), xb = X(i + 1) + LW_, yb = Y(i + 1)
+    const xm = (xa + xb) / 2, ym = (ya + yb) / 2
+    // each half in its own note's color (a half-colored oblique colors one end)
+    const half = (k, x1, y1, x2, y2) => {
+      ctx.fillStyle = color(k)
+      if (solid(k)) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 + h); ctx.lineTo(x1, y1 + h); ctx.closePath(); ctx.fill()
+      } else {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 + TH); ctx.lineTo(x1, y1 + TH); ctx.closePath(); ctx.fill()
+        ctx.beginPath(); ctx.moveTo(x1, y1 + h - TH); ctx.lineTo(x2, y2 + h - TH); ctx.lineTo(x2, y2 + h); ctx.lineTo(x1, y1 + h); ctx.closePath(); ctx.fill()
+      }
+    }
+    half(i, xa, ya, xm, ym); half(i + 1, xm, ym, xb, yb)
+    ctx.fillStyle = color(i); ctx.fillRect(xa, ya, 1.2, h)
+    ctx.fillStyle = color(i + 1); ctx.fillRect(xb - 1.2, yb, 1.2, h)
+  }
+  // connecting strokes: from the right edge of one shape down/up to the next
+  const conn = (x, ya, yb, c) => { ctx.fillStyle = c; ctx.fillRect(x - 0.7, Math.min(ya, yb), 1.4, Math.abs(yb - ya) + h) }
+  for (let i = 0; i < n; i++) {
+    if (oblFirst.has(i)) oblique(i)
+    else if (!oblSecond.has(i)) box(i)
+    // a stroke joins this shape to the next square (an oblique joins itself)
+    if (i < n - 1 && !oblFirst.has(i)) conn(X(i + 1), Y(i), Y(i + 1), color(i + 1))
+    const nt = notes[i]
+    if (nt.preAcc) drawAccidental(ctx, nt.preAcc.acc, X(i) - SP * 0.95, nt.preAcc.y)
+    else if (nt.acc) drawAccidental(ctx, nt.acc, X(i) - SP * 0.95, nt.y ?? 4)
+    if (nt.dot) {
+      const dy = yOf(((nt.y ?? 4) % 2 === 0) ? (nt.y ?? 4) - 1 : (nt.y ?? 4))
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X(i) + LW_ + SP * 0.4, dy, 1.7, 0, Math.PI * 2); ctx.fill()
+    }
+  }
+  ctx.fillStyle = color(0)
+  if (sp.upStemFirst) ctx.fillRect(X(0), Y(0) - TAIL, 1.4, TAIL)
+  if (sp.downStemFirstLeft) ctx.fillRect(X(0), Y(0), 1.4, TAIL)
+  ctx.fillStyle = color(n - 1)
+  if (sp.downStemLastRight) ctx.fillRect(X(n - 1) + LW_ - 1.4, Y(n - 1), 1.4, TAIL)
 }
 
 // Accidentals in the shapes the scribes used: a "b" with a pointed bowl, and a
@@ -258,6 +337,7 @@ export function drawColumn(canvas, t, era, opts = {}) {
   else if (t.type === 'square') drawSquare(ctx, t.strokes, 0, w)
   else if (t.type === 'bar') line(ctx, w / 2, STAFF_TOP, w / 2, STAFF_TOP + 4 * SP, 1, 'rgba(28,27,25,0.55)')
   else if (t.type === 'gap') { /* staff only */ }
+  else if (t.type === 'rawlig') drawRawLigature(ctx, t, 0, w, era)
   else if (t.type === 'key') {
     ctx.fillStyle = INK
     ctx.font = `${SP * 1.9}px "Noto Music", "EB Garamond", serif`
