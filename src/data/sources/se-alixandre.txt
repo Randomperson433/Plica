@@ -3,11 +3,25 @@ composer: Trebor
 genre: Ballade
 source: Chantilly, Bibliothèque et archives du château, MS 564, f. 30r
 link: https://bvmm.irht.cnrs.fr/consult/consult.php?reproductionId=15953
-credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the modern edition: tenor bars 1–12.
+credit: Image: Cliché IRHT-CNRS (ARCA). Six-line staff, as in the manuscript. Rhythm checked against the modern edition: cantus bars 1–11, tenor bars 1–12.
 mensuration: O        # tempus perfectum, prolatio minor
 lines: 6
 key: Bb Eb
 checked: yes
+
+[excerpt]
+voice: Cantus
+clef: C3
+key: Bb
+image: /sources/se-alixandre-cantus.jpg
+# Much of the ink has flaked off this page, leaving pale notes.
+# The first minim is very faint; the edition reads it as F.
+# "|" after the opening brevis: it fills the first tempus on its own, as in
+# the edition, so the C brevis after the syncopated passage is the imperfect one.
+# The crossed stroke before the B minim is its natural.
+# The flats and natural the edition prints above the E notes are editorial.
+notes: D4Br | F4M D4Sb m m [F4Sb~ E4Sb] [D4Sb~ C4Sb] Bn3 B3M C4Br [D4Sb~ A3Sb] G3Br sb m D4Br sb [G4Sb~ E4Sb] [F4Sb~ D4Sb] [E4Sb~ C4Sb] D4Sb Bb3M C4M D4M F4M E4M F4M D4M
+level: Expert
 
 [excerpt]
 voice: Tenor

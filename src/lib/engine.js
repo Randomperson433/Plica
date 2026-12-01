@@ -142,7 +142,8 @@ export function parse(tokens, mens, opts = {}) {
           }
         }
       }
-      if (cur.length && !(opts.relaxed && acc % unit === 0)) { const f_ = fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0]); if (f_) return f_; continue span }
+      // real sources: syncopation may leave a part-unit that is made up in a later span
+      if (cur.length && !opts.relaxed) { const f_ = fail(`the notes do not fill whole ${PLURAL[small]}`, cur[0]); if (f_) return f_; continue span }
       if (cur.length) items.push(cur)
       const u = opts.relaxed ? Math.round(acc / unit) : items.length
 
