@@ -53,7 +53,7 @@ function Tree({ levels, hollow, red }) {
   levels.forEach((lv, li) => {
     const y = 34 + li * rowH
     xs.forEach((x, i) => nodes.push(<NoteGlyph key={`n${li}-${i}`} k={lv.k} x={x} y={y} hollow={hollow} red={red && li === 0} />))
-    nodes.push(<text key={`t${li}`} x={8} y={y + 4} className="tree-label">{NAME[lv.k]}{lv.label ? <tspan className="tree-sub"> · {lv.label}</tspan> : null}</text>)
+    nodes.push(<text key={`t${li}`} x={8} y={y + 4} className="tree-label">{NAME[lv.k]}{lv.label ? <tspan className="tree-sub"> · {svgRich(lv.label)}</tspan> : null}</text>)
     if (li < levels.length - 1) {
       const n = lv.n, span = (W - 170) / (xs.length * n)
       const next = []
@@ -71,6 +71,14 @@ function Tree({ levels, hollow, red }) {
   return <svg className="walk-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img">{nodes}</svg>
 }
 
+// Mensuration signs inside SVG text: the Noto Music glyphs, in a tspan
+const SVG_SIGN = { '⊙': '\u{1D1C7}', 'C·': '\u{1D1CA}', O: '\u{1D1C8}', C: '\u{1D1CB}' }
+function svgRich(str) {
+  if (typeof str !== 'string') return str
+  return str.split(/(⊙|C·|(?<![A-Za-z])[OC](?![A-Za-z·]))/).filter(Boolean)
+    .map((p, i) => SVG_SIGN[p] ? <tspan key={i} className="tl-sign">{SVG_SIGN[p]}</tspan> : p)
+}
+
 // Durations as blocks on a line. rows: [{ label, segs: [{ v (minims), t, c: 'ink'|'red'|'accent'|'faint'|'gone', k }] }]
 // grid: minims per tempus (dashed lines)
 function Timeline({ rows, grid, unit = 26 }) {
@@ -80,7 +88,7 @@ function Timeline({ rows, grid, unit = 26 }) {
   if (grid) for (let m = 0; m <= total + 1e-9; m += grid) els.push(<line key={`g${m}`} x1={L + m * unit} x2={L + m * unit} y1={2} y2={H - 4} className="tl-grid" />)
   rows.forEach((r, ri) => {
     const y = 8 + ri * rowH
-    els.push(<text key={`lab${ri}`} x={0} y={y + 22} className="tl-label">{r.label}</text>)
+    els.push(<text key={`lab${ri}`} x={0} y={y + 22} className="tl-label">{svgRich(r.label)}</text>)
     let x = L
     r.segs.forEach((s, si) => {
       const w = s.v * unit
@@ -215,7 +223,7 @@ function mensurationTour(era) {
       { title: 'All together', text: 'Tempus and prolation together give the inside of one brevis. Here: perfect tempus, minor prolation. 3 × 2 = **6 minims** per brevis.', fig: { type: 'tree', hollow, levels: [{ k: 'B', n: 3, label: 'tempus perfectum' }, { k: 'S', n: 2, label: 'prolatio minor' }, { k: 'M' }] } },
     ] },
     { name: 'The four mensurations', steps: [
-      { title: 'Circle and semicircle', text: 'A **circle** means perfect tempus; a **semicircle**, imperfect. A **dot** inside means major prolation.', fig: { type: 'signs', items: [['Od', '⊙ perfect, major'], ['O', 'O perfect, minor'], ['Cd', 'C· imperfect, major'], ['C', 'C imperfect, minor']] } },
+      { title: 'Circle and semicircle', text: 'A **circle** means perfect tempus; a **semicircle**, imperfect. A **dot** inside means major prolation.', fig: { type: 'signs', items: [['Od', 'perfect, major'], ['O', 'perfect, minor'], ['Cd', 'imperfect, major'], ['C', 'imperfect, minor']] } },
       { title: 'One brevis in each', text: 'The minim is the same length in all four, so the brevis comes out 9, 6, 6 or 4 minims long.', fig: TL([
         { label: '⊙  (9/8)', segs: range(3).map(() => seg(3, 'S', 'ink')) },
         { label: 'O  (3/4)', segs: Ss(3) },
@@ -244,8 +252,8 @@ function mensurationTour(era) {
       ] },
     ] : [
       { name: 'Fifteenth century', steps: [
-        { title: 'The sign is written', text: 'By now the mensuration sign is normally written. C· is common early in the century; from the second quarter O takes over.', fig: { type: 'signs', items: [['O', 'O'], ['C', 'C'], ['Cd', 'C·'], ['Od', '⊙']] } },
-        { title: 'Cut signs', text: 'A stroke through the sign (¢, ⦶) keeps the relationships but speeds the notes up: the beat moves from the semibrevis to the brevis. Against an uncut sign it is exactly 2:1.', fig: { type: 'signs', items: [['C', 'C: beat on S'], ['Ccut', '¢: beat on B']] } },
+        { title: 'The sign is written', text: 'By now the mensuration sign is normally written. C· is common early in the century; from the second quarter O takes over.', fig: { type: 'signs', items: [['O', 'perfect, minor'], ['C', 'imperfect, minor'], ['Cd', 'imperfect, major'], ['Od', 'perfect, major']] } },
+        { title: 'Cut signs', text: 'A stroke through the sign (¢, ⦶) keeps the relationships but speeds the notes up: the beat moves from the semibrevis to the brevis. Against an uncut sign it is exactly 2:1.', fig: { type: 'signs', items: [['C', 'beat on S'], ['Ccut', 'beat on B']] } },
         { title: 'Disputed: successive cut signs', text: 'Whether ¢ after C means exactly twice as fast is still argued. Tinctoris says “somewhat faster”; Heyden teaches strict 2:1.' },
         { title: 'Proportions and numbers', text: 'Numerals (2, 3/2, 4/3) scale the values; the Proportions tour covers them. O3 and C3 are genuinely ambiguous, so the games keep them out.' },
         { title: 'Modus and augmentation', text: 'Modus is usually shown by long rests. O2 or C2 can mean *modus cum tempore*; after about 1480, ⊙ or C· against other signs usually means augmentation for a cantus firmus.' },
@@ -422,18 +430,18 @@ export default function Walkthrough({ topic }) {
     <div className="tour">
       <nav className="tour-chapters" aria-label="Sections">
         {chapters.map((c, ci) => (
-          <button key={c.name} className={ci === step.ci ? 'on' : ci < step.ci ? 'done' : ''} onClick={() => setI(firstOf(ci))}>{c.name}</button>
+          <button key={c.name} className={ci === step.ci ? 'on' : ci < step.ci ? 'done' : ''} onClick={() => setI(firstOf(ci))}>{rich(c.name)}</button>
         ))}
       </nav>
       <div className="tour-bar"><div style={{ width: `${((at + 1) / n) * 100}%` }} /></div>
       <section className="walk" aria-live="polite">
         <div className="walk-head">
-          <span className="walk-title">{ch.name}</span>
+          <span className="walk-title">{rich(ch.name)}</span>
           <span className="walk-count">{step.si + 1} / {ch.steps.length} · step {at + 1} of {n}</span>
         </div>
         {step.fig && <div className="walk-fig" key={`f${at}`}><Figure f={step.fig} /></div>}
         <div className="walk-text">
-          <h3>{step.title}</h3>
+          <h3>{rich(step.title)}</h3>
           <p>{md(step.text)}</p>
         </div>
         <div className="walk-nav">

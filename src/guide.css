@@ -72,7 +72,7 @@
 .tl-gone text { fill: var(--muted); text-decoration: line-through; }
 .walk-signs { display: flex; flex-wrap: wrap; gap: 14px 26px; font-family: var(--sans); font-size: 13.5px; color: var(--muted); }
 .walk-sign { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.walk-sign-g { font-size: 38px; color: var(--ink); line-height: 1; }
-.walk-sign-g .sg-drawn { width: 34px; height: 38px; }
+.walk-sign-g { font-size: 38px; color: var(--ink); line-height: 1; display: block; height: 1.15em; }
 .walk-ligs { display: flex; flex-wrap: wrap; gap: 10px 34px; }
 .walk-stack { display: flex; flex-direction: column; gap: 8px; }
+.tl-sign { font-family: var(--music); font-size: 2.6em; baseline-shift: -0.36em; }

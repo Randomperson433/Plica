@@ -5,21 +5,23 @@ import { cloneElement, isValidElement, Fragment } from 'react'
 // cut O, so that one is drawn.
 const GLYPH = { O: '\u{1D1C8}', Od: '\u{1D1C7}', C: '\u{1D1CB}', Cd: '\u{1D1CA}', Ccut: '\u{1D1CC}', Odcut: '\u{1D1C9}' }
 
+// Cut signs are drawn: there is no Unicode cut O, and the cut C glyph reads as
+// a cent sign. The drawing matches Noto Music's O and C (measured at 100 units
+// per em: circle 38 wide, centred 50 above the baseline, 5 from the left).
+const CUT = {
+  Ocut: { w: 47.8, path: 'M41.25 30 A17.25 17.25 0 1 1 6.75 30 A17.25 17.25 0 1 1 41.25 30' },
+  Ccut: { w: 42.8, path: 'M36.82 18.46 A17.25 17.25 0 1 0 36.82 41.54' },
+}
+
 export function Sg({ s }) {
-  // cut C is drawn too: the Unicode sign looks like a cent sign in most fonts
-  if (s === 'Ccut') return (
-    <svg className="sg sg-drawn" viewBox="0 0 20 22" aria-label="cut C" role="img">
-      <path d="M14.95 6.05 A7 7 0 1 0 14.95 15.95" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <line x1="10" y1="1" x2="10" y2="21" stroke="currentColor" strokeWidth="1.6" />
+  const cut = CUT[s]
+  if (cut) return (
+    <svg className="sg sg-drawn" viewBox={`0 2 ${cut.w} 56`} style={{ width: `${cut.w / 100}em` }} aria-label={s === 'Ocut' ? 'cut O' : 'cut C'} role="img">
+      <path d={cut.path} fill="none" stroke="currentColor" strokeWidth="2.9" />
+      <line x1="24" y1="3.5" x2="24" y2="56.5" stroke="currentColor" strokeWidth="2.9" />
     </svg>
   )
-  if (GLYPH[s]) return <span className="sg" role="img" aria-label={s}>{GLYPH[s]}</span>
-  return (
-    <svg className="sg sg-drawn" viewBox="0 0 20 22" aria-label={s} role="img">
-      <circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <line x1="10" y1="1" x2="10" y2="21" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  )
+  return <span className="sg" role="img" aria-label={s}>{GLYPH[s]}</span>
 }
 
 export const S = {

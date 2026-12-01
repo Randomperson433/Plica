@@ -156,7 +156,7 @@ a { color: inherit; }
 .mv-rdot { font-family: var(--sans); font-size: 18px; font-weight: 700; }
 .mv-trip { font-family: var(--serif); font-style: italic; font-size: 11px; fill: var(--accent); }
 .sg { display: inline-block; font-family: var(--music); font-style: normal; font-weight: 400; font-size: 1.85em; line-height: 0; vertical-align: -0.31em; margin: 0 0.03em; }
-.sg-drawn { width: 0.95em; height: 1.05em; vertical-align: -0.2em; }
+.sg-drawn { height: 0.56em; line-height: normal; vertical-align: -0.09em; overflow: visible; }
 .mv-text { font-family: var(--sans); font-size: 14px; }
 
 .why { list-style: none; padding: 0; margin: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }
