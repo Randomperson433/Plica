@@ -23,3 +23,25 @@
 .guide-foot .btn { text-decoration: none; }
 .guide-others { display: flex; gap: 14px; color: var(--muted); }
 .guide-others a { color: var(--muted); }
+
+.guide-view { display: inline-flex; gap: 2px; padding: 3px; background: #f1ede6; border-radius: 9px; margin: 4px 0 18px; font-family: var(--sans); }
+.guide-view button { border: 0; background: transparent; padding: 7px 14px; border-radius: 7px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.guide-view button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.walks { display: flex; flex-direction: column; gap: 28px; }
+.walk { border: 1px solid var(--rule-strong); border-radius: 12px; padding: 18px 20px 16px; background: #fff; outline: none; }
+.walk:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.walk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-family: var(--sans); }
+.walk-title { font-weight: 600; font-size: 15px; color: var(--ink); }
+.walk-count { font-size: 12.5px; color: var(--faint); white-space: nowrap; }
+.walk-fig { margin: 10px 0 4px; overflow-x: auto; }
+.walk-lig { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.walk-values { font-family: var(--sans); font-size: 20px; font-weight: 600; letter-spacing: .12em; color: var(--accent); white-space: pre; }
+.walk-q { color: var(--faint); }
+.walk-text { min-height: 108px; }
+.walk-text h3 { margin: 6px 0 2px; font-size: 21px; }
+.walk-text p { margin: 0; }
+.walk-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.walk-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.walk-dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: var(--rule-strong); cursor: pointer; }
+.walk-dots button.done { background: color-mix(in srgb, var(--accent) 45%, #fff); }
+.walk-dots button.on { background: var(--accent); }

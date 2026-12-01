@@ -16,7 +16,7 @@ export function Glyph({ t, era, staff }) {
 // ─── A staff of tokens, optionally with answer slots underneath ──────────────
 // inserts: { [index]: [columns] } drawn just before token `index` (e.g. a
 // proportion sign in the middle of a passage)
-export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps, inserts, lines = 5 }) {
+export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue, onSlotClick, slotState, bars, labels, locked, gaps, inserts, lines = 5, hi }) {
   const { era: ctxEra } = useEra()
   const era = eraProp || ctxEra
   const cols = []
@@ -43,7 +43,7 @@ export function Passage({ tokens, prefix = [], era: eraProp, slots, onDropValue,
       <div className="passage">
         <div className="staff" style={{ top: STAFF_TOP - 0.5, height: (lines - 1) * SP + 1, backgroundImage: `repeating-linear-gradient(to bottom, ${STAFF} 0 1px, transparent 1px ${SP}px)` }} />
         {cols.map(({ t, key, idx, lig, top }) => (
-          <div className="pcol" key={key}>
+          <div className={hi && idx >= 0 && hi.includes(idx) ? 'pcol pcol-hi' : 'pcol'} key={key}>
             {lig && <div className={`ligbar ligbar-${lig}`} style={{ top }} />}
             <Glyph t={t} era={era} />
             {slots && (

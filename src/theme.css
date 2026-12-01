@@ -123,6 +123,7 @@ a { color: inherit; }
 .passage { display: inline-flex; align-items: flex-start; position: relative; }
 .staff { position: absolute; left: 0; right: 0; pointer-events: none; }
 .pcol { display: flex; flex-direction: column; align-items: center; position: relative; }
+.pcol-hi { background: color-mix(in srgb, var(--accent, #8a6d1f) 13%, transparent); border-radius: 6px; }
 .ligbar { position: absolute; height: 6px; border-top: 1.3px solid var(--ink); pointer-events: none; }
 .ligbar-mid { left: 0; right: 0; }
 .ligbar-start { left: calc(50% - 8px); right: 0; border-left: 1.3px solid var(--ink); }

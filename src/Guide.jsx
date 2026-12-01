@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { useParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Shell, Passage, Callout } from './components/ui'
 import { useEra, ERA_LABEL } from './lib/era'
 import { renderLigatures } from './lib/ligature'
 import { parse, MENS, TPM } from './lib/engine'
 import { ModernValue } from './lib/modern'
 import { Rich, rich } from './components/sign'
+import Walkthrough from './Walkthrough'
 import './guide.css'
 
 const CLEF = { type: 'clef' }
@@ -68,6 +69,17 @@ function LigaturesGuide() {
       <h2>Putting it together</h2>
       <p>Read the first note, read the last note, and fill every middle note with B (the two semibreves of an upward tail are the exception). This quaternaria starts with an upward tail and ends in a descending oblique:</p>
       <LigFig specs={[{ notes: [{ dy: 0 }, { dy: -2 }, { dy: -1 }, { dy: 3 }], upStemFirst: true, obliquePairs: [[2, 3]] }]} caption="S S B B" />
+      <h2>The plica</h2>
+      <p>A <b>plica</b> (Latin for “fold”) is a longa or brevis with two extra strokes, up or down. It adds a short passing note a step (sometimes a third) above or below, sung at the end of the main note, often on a liquid consonant such as l, m, n or r. Franco of Cologne describes it around 1280; this site is named after it.</p>
+      <ul>
+        <li><b>Direction</b>: strokes up mean the passing note is above (<i>ascendens</i>); strokes down, below (<i>descendens</i>).</li>
+        <li><b>Longa or brevis</b>: on a plica longa the <b>right</b> stroke is longer; on a plica brevis the <b>left</b> one is.</li>
+        <li><b>Value</b>: the plica doesn’t add time. The passing note takes its share out of the main note, and the whole counts exactly like a plain longa or brevis for perfection and alteration.</li>
+      </ul>
+      <div className="gfigs">
+        <figure className="gfig"><Passage tokens={[{ k: 'L', y: 3, plica: 'down' }, { k: 'L', y: 5, plica: 'up' }, { k: 'B', y: 3, plica: 'down' }, { k: 'B', y: 5, plica: 'up' }]} prefix={[CLEF]} /><figcaption>Plica longa descendens and ascendens; plica brevis descendens and ascendens</figcaption></figure>
+      </div>
+      <p>Machaut's Mass is one of the last French works to use it. Editors disagree on how long the passing note is: Leech-Wilkinson writes a plicated brevis filling a third as a dotted quarter and an eighth, Cross as two quarters. The Agnus Dei tenor in <Link to="/sources">From the sources</Link> has one.</p>
       <h2>In both eras</h2>
       <p>The rules carry over from black to white notation unchanged; white ligatures are simply void. {era === 'white' ? 'By the late fifteenth century the most common ligature by far was the c.o.p. pair (S S), but all forms stayed in use.' : 'In black notation the shapes are full.'} Once you know the values, imperfection and alteration apply to the notes inside a ligature exactly as they do to separate notes.</p>
       <Callout>The game uses these values: L, B or S for each note, in order.</Callout>
@@ -253,8 +265,36 @@ function ColorationGuide() {
             <li>overriding the usual rules, for example stopping an alteration</li>
           </ul>
           <p>Machaut uses red to change modus in Motets 5 and 23. Some later copies replace red with void black notes, which mean the same thing.</p>
-          <h3>Ars subtilior</h3>
-          <p>Stoessel's typology (The Captive Scribe) starts from the oldest and most common type, red or void black at 3:2, and adds coloration at the minim level (3:2 and 2:3), void red at 4:3, dupla, compound 9:4, and particolored notes (half one color, half another). Meanings can be specific to a single piece, so the games treat these as background, not scored rules.</p>
+          <h2>Ars subtilior</h2>
+          <p>In the late fourteenth century red stops having one meaning. It still says “read these notes differently from the black ones,” but how differently is decided piece by piece: by a canon written beside the music, by numerals, or simply by what makes the voices fit together. Theorists and modern scholars (Apel, Stoessel, Catalunya, Ovenden) agree on the kinds of meaning below; for any one piece you have to work out which applies.</p>
+          <h3>What red can mean</h3>
+          <table className="gtable">
+            <thead><tr><th>Meaning</th><th>Effect</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Imperfection (the old default)</td><td>a perfect value loses a third; three red in the time of two black</td><td>Solage, Tres gentil cuer; Grimace, A l’arme</td></tr>
+              <tr><td>Sesquialtera proportion</td><td>3:2, but now the minim changes length while red and black semibreves stay equal</td><td>Chantilly, Sans joye avoir</td></tr>
+              <tr><td><i>Syncopa colorata</i></td><td>red notes do the job of a dot of division: they shift the grouping against the beat</td><td>Senleches, Fuions de ci</td></tr>
+              <tr><td>Fixed values</td><td>perfection and alteration switched off: black always binary, red always ternary</td><td>Senleches, Je me merveil (contratenor)</td></tr>
+              <tr><td>Void red</td><td>usually half of full red; often 4:3 at the minim</td><td>Senleches, En attendant esperance</td></tr>
+              <tr><td>Role reversal</td><td>red means major prolation, black minor</td><td>Matheus de Sancto Johanne, Inclite flos</td></tr>
+              <tr><td>Set by a canon</td><td>the rubric gives each figure a ratio</td><td>Medee fu: 3 = sesquialtera, 2 = sesquitertia, 4 = dupla</td></tr>
+            </tbody>
+          </table>
+          <h3>Senleches’s red in Fuions de ci</h3>
+          <p>Stoessel (<i>The Captive Scribe</i>, §4.1) calls syncopation with red notes a hallmark of Jacob de Senleches. In the tenor of Fuions de ci, coloration marks <b>imperfect longae and breves</b> that push the line across the tempus. Under O with imperfect modus a red brevis is 2 semibreves, and a red longa is an imperfect longa made of imperfect breves: 2 × 2 = 4. The black notes around them bring the voice back onto the beat.</p>
+          <PropFig sign="O" tokens={[T('S', 1), R('M'), T('S', 6), T('S', 4), T('M', 5), { k: 'L', y: 6, col: true }, T('B', -1)]}
+            vals={[2, 1, 2, 2, 1, 8, 4]} caption="Fuions de ci, tenor (simplified): the red longa lasts 4 semibreves, so it straddles the barlines of the O tempus." />
+          <h3>Reading an unexplained red note</h3>
+          <ol>
+            <li><b>Look for an instruction.</b> A canon, a numeral (2, 3, 4) or a sign overrides every default, and its meaning can differ between manuscripts.</li>
+            <li><b>Find the black mensuration</b> of the voice from the sign, rests, dots and the distance between cadences.</li>
+            <li><b>Read ligatures first.</b> The shape decides whether a red square is a longa or a brevis; the color only changes its value.</li>
+            <li><b>Try imperfection</b>: each red note is ⅔ of its black value.</li>
+            <li><b>Test it against the other voices.</b> If cadences no longer line up, try red as a change of mensuration (minim unchanged), then as a proportion (3:2, 4:3, 2:1), then as fixed values.</li>
+            <li><b>Compare the sources.</b> Chantilly, Modena and the Reina codex sometimes color different notes in the same song.</li>
+          </ol>
+          <Callout kind="warn">These meanings are specific to their pieces, so the practice games still score only the basic two cases. The From the sources excerpts use each piece’s own meaning and say which one in the notes.</Callout>
+          <p className="gcap">Sources: Vitry, Ars nova ch. XIX; Johannes de Muris, Libellus; Apel, French Secular Music of the Late Fourteenth Century (1950); Stoessel, The Captive Scribe (2002) §4.1; Catalunya, Anuario Musical 66 (2011); Ovenden, Music Theory Online 29.4 (2023); Bent, “Principles of Mensuration and Coloration” (Old Hall).</p>
         </>
       ) : (
         <>
@@ -407,6 +447,9 @@ const GUIDES = {
 export default function Guide() {
   const { topic } = useParams()
   const { era } = useEra()
+  const [params, setParams] = useSearchParams()
+  const steps = params.get('view') === 'steps'
+  const setView = v => setParams(v === 'steps' ? { view: 'steps' } : {}, { replace: true })
   const g = GUIDES[topic]
   if (!g) return <Navigate to="/" replace />
   const Body = g.C
@@ -415,11 +458,15 @@ export default function Guide() {
       <article className="guide">
         <div className="guide-era">Showing {ERA_LABEL[era].long.toLowerCase()} · switch at the top right</div>
         <h1 className="game-title">{g.title}</h1>
-        <Body />
+        <div className="guide-view" role="tablist">
+          <button role="tab" aria-selected={!steps} className={!steps ? 'on' : ''} onClick={() => setView('read')}>Read the guide</button>
+          <button role="tab" aria-selected={steps} className={steps ? 'on' : ''} onClick={() => setView('steps')}>Step by step</button>
+        </div>
+        {steps ? <Walkthrough topic={topic} /> : <Body />}
         <div className="guide-foot">
           <Link className="btn" to={g.game}>Practice {g.title.toLowerCase()}</Link>
           <span className="guide-others">
-            {Object.entries(GUIDES).filter(([k]) => k !== topic).map(([k, o]) => <Link key={k} to={`/guide/${k}`}>{o.title}</Link>)}
+            {Object.entries(GUIDES).filter(([k]) => k !== topic).map(([k, o]) => <Link key={k} to={`/guide/${k}${steps ? '?view=steps' : ''}`}>{o.title}</Link>)}
           </span>
         </div>
       </article>
